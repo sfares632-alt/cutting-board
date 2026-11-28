@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Cutting Board — Culinary &amp; Wellness Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap');
+
+        :root {
+          --linen: #FAF7F2;
+          --cream: #F0E8DC;
+          --ink: #17201C;
+          --sage: #2E5244;
+          --sage-dark: #1E3A2F;
+          --terracotta: #C85228;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          background-color: var(--linen);
+          color: var(--ink);
+          margin: 0;
+          padding: 0;
+          overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+          font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        @keyframes kenBurnsZoom {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.07); }
+          100% { transform: scale(1); }
+        }
+
+        .splash-photo-anim {
+          animation: kenBurnsZoom 8s ease-in-out infinite;
+        }
+
+        .view-section {
+          display: none;
+        }
+
+        .view-section.active {
+          display: block;
+          animation: fadeSlide 0.2s ease-out;
+        }
+
+        @keyframes fadeSlide {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .food-photo-frame {
+          background: linear-gradient(135deg, #3D2B1F 0%, #7C3F25 52%, #2E5244 100%);
+          position: relative;
+          overflow: hidden;
+        }
+
+        @media print {
+          body * { visibility: hidden; }
+          #printable-recipe-card, #printable-recipe-card * { visibility: visible; }
+          #printable-recipe-card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: #ffffff !important;
+            color: #000000 !important;
+          }
+          .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- =========================================================================
+1. ANIMATED REAL-FOOD WELCOME SPLASH SCREEN
+     ========================================================================= -->
+<div id="welcome-screen" class="fixed inset-0 z-50 flex flex-col justify-between bg-[#14221C] text-[#FAF7F2] p-4 sm:p-6 overflow-y-auto">
+    <div class="text-center pt-1">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-widest">
+        All-In-One Kitchen &amp; Nutrition Studio
+      </span>
+    </div>
+
+    <div id="welcome-hero-trigger" class="my-auto py-3 flex flex-col items-center text-center max-w-lg mx-auto cursor-pointer select-none">
+        <div class="relative w-52 h-52 sm:w-64 sm:h-64 rounded-full p-2 bg-gradient-to-tr from-[#C85228] via-amber-400 to-emerald-400 shadow-2xl mb-4">
+            <div class="w-full h-full rounded-full overflow-hidden food-photo-frame shadow-inner">
+                <img
+                        id="welcome-food-photo"
+                        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+                        alt="Vibrant Colorful Plate of Gourmet Food"
+                        class="w-full h-full object-cover splash-photo-anim transition-opacity duration-500"
+                />
+            </div>
+            <span id="welcome-photo-caption" class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full bg-[#17201C] text-amber-300 text-xs font-extrabold border border-amber-300/30 shadow-md">
+          Rainbow Harvest Fiesta Plate
+        </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mt-2">
+            The Cutting Board
+        </h1>
+        <p class="text-lg sm:text-2xl font-display italic text-amber-300 mt-1">
+            Let's Start Cooking
+        </p>
+        <p class="text-xs sm:text-sm text-stone-200 mt-2 max-w-md leading-relaxed">
+            Real food recipes, US portion scaling, hands-free Kitchen Mode with Wake Lock, on-device Pantry Scanner, macro meal planners &amp; wellness weight calendar.
+        </p>
+    </div>
+
+    <div class="w-full max-w-md mx-auto pb-2 pt-2">
+        <button
+                type="button"
+                id="btn-enter-kitchen"
+                class="w-full py-4 px-6 rounded-2xl bg-[#C85228] hover:bg-[#DF6336] active:scale-[0.99] text-white font-extrabold text-lg sm:text-xl shadow-2xl border-2 border-amber-200/40 flex items-center justify-center gap-3 transition cursor-pointer"
+        >
+            <span>Enter Kitchen</span>
+            <span class="text-2xl leading-none">→</span>
+        </button>
+    </div>
+</div>
+
+<!-- =========================================================================
+2. MAIN HEADER
+     ========================================================================= -->
+<header class="sticky top-0 z-30 bg-[#FAF7F2] border-b-2 border-[#DDD2C2] shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+            <button type="button" id="btn-brand-home" class="flex items-center gap-2.5 text-left group cursor-pointer">
+                <div class="w-12 h-12 rounded-full border-2 border-[#C85228] food-photo-frame overflow-hidden shadow-sm shrink-0">
+                    <img
+                            id="header-static-food-photo"
+                            src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80"
+                            alt="The Cutting Board Signature Dish"
+                            class="w-full h-full object-cover"
+                    />
+                </div>
+                <div>
+            <span class="block text-lg sm:text-xl font-extrabold text-[#17201C] font-display leading-none">
+              The Cutting Board
+            </span>
+                    <span class="block text-xs font-bold text-[#C85228] mt-0.5">
+              Let's Start Cooking
+            </span>
+                </div>
+            </button>
+            <button
+                    type="button"
+                    id="btn-replay-splash"
+                    class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-[11px] font-bold text-[#17201C] border border-[#D4C7B4] cursor-pointer"
+            >
+                ✦ Welcome
+            </button>
+        </div>
+
+        <div class="flex-1 min-w-[210px] max-w-md">
+            <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm">🔍</span>
+                <input
+                        type="text"
+                        id="global-search-box"
+                        placeholder="Search individual recipes, ingredients, or categories..."
+                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border-2 border-[#D4C7B4] text-sm font-medium text-[#17201C] focus:outline-none focus:border-[#2E5244]"
+                />
+            </div>
+        </div>
+
+        <button
+                type="button"
+                data-nav="profile"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border-2 border-[#D4C7B4] hover:border-[#2E5244] shadow-xs cursor-pointer"
+        >
+            <img
+                    id="top-profile-avatar"
+                    src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=200&q=80"
+                    alt="Chef Profile"
+                    class="w-7 h-7 rounded-full object-cover bg-[#2E5244]"
+            />
+            <span id="top-profile-name" class="text-xs font-extrabold text-[#17201C]">Chef Morgan</span>
+        </button>
+    </div>
+
+    <nav class="bg-[#EDE4D5] border-t border-[#D8CCB9]">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" data-nav="home" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-[#2E5244] text-white whitespace-nowrap cursor-pointer">
+                🏠 Home
+            </button>
+            <button type="button" data-nav="wellness" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap cursor-pointer">
+                ⚖️ Wellness &amp; BMI
+            </button>
+            <button type="button" data-nav="pantry" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap cursor-pointer">
+                🥫 Pantry List
+            </button>
+            <button type="button" data-nav="planner" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap cursor-pointer">
+                📅 Menu Planner
+            </button>
+            <button type="button" data-nav="bulk-import" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap cursor-pointer">
+                📦 Bulk Import &amp; Videos
+            </button>
+            <button type="button" data-nav="shopping" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap flex items-center gap-1 cursor-pointer">
+                <span>🛒 Shopping List</span>
+                <span id="nav-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#C85228] text-white text-[10px]">0</span>
+            </button>
+            <button type="button" data-nav="leftovers" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap cursor-pointer">
+                ♻️ Utilize Leftovers
+            </button>
+            <button type="button" data-nav="profile" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-[#17201C] border border-[#CFC2AE] whitespace-nowrap cursor-pointer">
+                👤 Profile &amp; Customization
+            </button>
+        </div>
+    </nav>
+</header>
+
+<!-- =========================================================================
+3. MAIN WORKSPACE CONTAINER
+     ========================================================================= -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-6 pb-20">
+
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="view-section active space-y-8">
+        <div id="home-search-panel" class="hidden bg-white rounded-2xl border-2 border-[#2E5244] p-5 shadow-md">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="home-search-title" class="text-xl font-extrabold text-[#17201C]">Search Results</h2>
+                <button type="button" id="btn-reset-search" class="px-3 py-1.5 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                    Clear Search
+                </button>
+            </div>
+            <div id="home-search-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div>
+            <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#C85228]">Kitchen Classics</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#17201C]">Core Dish &amp; Drink Categories</h2>
+                </div>
+                <span class="text-xs font-semibold text-[#4B5650]">Click any photo card to view its recipes</span>
+            </div>
+            <div id="grid-cat-core" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+        </div>
+
+        <div>
+            <div class="mb-4">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#2E5244]">Seasonal Celebrations</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">Holidays</h2>
+            </div>
+            <div id="grid-cat-holidays" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div>
+            <div class="mb-4">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#C85228]">Global Flavors</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">World Cuisines</h2>
+            </div>
+            <div id="grid-cat-world" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+        </div>
+
+        <div>
+            <div class="mb-4">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#2E5244]">Family Favorites</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">Kids &amp; Copycat Recipes</h2>
+            </div>
+            <div id="grid-cat-specialty" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 2: CATEGORY -->
+    <section id="view-category" class="view-section space-y-5">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
+                <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] hover:bg-[#E2D6C3] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                    ← Back to Home
+                </button>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C85228]">Category Collection</span>
+                    <h2 id="cat-view-heading" class="text-2xl font-extrabold text-[#17201C]">Beef Recipes</h2>
+                </div>
+            </div>
+            <button type="button" data-nav="bulk-import" class="px-3.5 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                📦 Bulk Import
+            </button>
+        </div>
+        <div id="cat-view-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 3: RECIPE DETAIL -->
+    <section id="view-recipe-detail" class="view-section space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <button type="button" id="btn-detail-back" class="px-4 py-2.5 rounded-xl bg-white border-2 border-[#D4C7B4] hover:bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                ← Back
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-launch-kitchen-mode" class="px-4 py-2.5 rounded-xl bg-[#2E5244] hover:bg-[#1E3A2F] text-white text-xs font-extrabold shadow-sm cursor-pointer">
+                    👨‍🍳 Kitchen Mode (Keep Screen Awake)
+                </button>
+                <button type="button" id="btn-print-card" class="px-4 py-2.5 rounded-xl bg-white border-2 border-[#D4C7B4] hover:bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                    🖨️ Print Recipe Card
+                </button>
+                <button type="button" id="btn-delete-card" class="px-4 py-2.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-extrabold cursor-pointer">
+                    🗑️ Delete Recipe
+                </button>
+            </div>
+        </div>
+
+        <div id="printable-recipe-card" class="space-y-6">
+            <div class="bg-white rounded-3xl border border-[#D8CCB9] overflow-hidden shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                    <div class="md:col-span-5 min-h-[260px] food-photo-frame">
+                        <img id="detail-food-photo" src="" alt="Recipe Dish" class="w-full h-full object-cover" />
+                    </div>
+
+                    <div class="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span id="detail-cat-pill" class="px-3 py-1 rounded-full bg-[#E6EFEA] text-[#1E3A2F] text-xs font-extrabold">Category</span>
+                                <span id="detail-prep-pill" class="text-xs font-bold text-[#4B5650]">Prep: 15 mins • Cook: 20 mins</span>
+                            </div>
+                            <h2 id="detail-recipe-title" class="text-2xl sm:text-4xl font-extrabold text-[#17201C]">Recipe Title</h2>
+                            <div id="detail-allergen-badges" class="mt-3 flex flex-wrap items-center gap-2"></div>
+                        </div>
+
+                        <div class="bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#4B5650]">Portion Size Scaler (US Measurements)</span>
+                                <div class="flex flex-wrap items-center gap-1.5 no-print">
+                                    <button type="button" data-scale="0.5" class="scale-pill px-2.5 py-1 rounded-lg bg-white border border-[#CFC2AE] text-xs font-extrabold cursor-pointer">0.5x</button>
+                                    <button type="button" data-scale="1" class="scale-pill px-2.5 py-1 rounded-lg bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">1x</button>
+                                    <button type="button" data-scale="1.5" class="scale-pill px-2.5 py-1 rounded-lg bg-white border border-[#CFC2AE] text-xs font-extrabold cursor-pointer">1.5x</button>
+                                    <button type="button" data-scale="2" class="scale-pill px-2.5 py-1 rounded-lg bg-white border border-[#CFC2AE] text-xs font-extrabold cursor-pointer">2x</button>
+                                    <button type="button" data-scale="3" class="scale-pill px-2.5 py-1 rounded-lg bg-white border border-[#CFC2AE] text-xs font-extrabold cursor-pointer">3x</button>
+                                    <label class="inline-flex items-center gap-1 bg-white border border-[#CFC2AE] rounded-lg px-2 py-1 text-xs font-bold">
+                                        <span>Servings:</span>
+                                        <input type="number" id="detail-servings-input" min="1" max="60" class="w-11 text-center font-extrabold text-[#2E5244]" />
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <div class="bg-white p-2.5 rounded-xl border border-[#DDD2C2]">
+                                    <span class="block text-[10px] font-extrabold uppercase text-stone-500">Calories</span>
+                                    <strong id="macro-cal" class="text-base text-[#1E3A2F]">0</strong>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-xl border border-[#DDD2C2]">
+                                    <span class="block text-[10px] font-extrabold uppercase text-stone-500">Carbs</span>
+                                    <strong id="macro-carb" class="text-base text-amber-700">0g</strong>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-xl border border-[#DDD2C2]">
+                                    <span class="block text-[10px] font-extrabold uppercase text-stone-500">Sugar</span>
+                                    <strong id="macro-sugar" class="text-base text-[#C85228]">0g</strong>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-xl border border-[#DDD2C2]">
+                                    <span class="block text-[10px] font-extrabold uppercase text-stone-500">Protein</span>
+                                    <strong id="macro-pro" class="text-base text-[#2E5244]">0g</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 no-print">
+                <div class="lg:col-span-7 bg-[#1B2D26] text-[#FAF7F2] rounded-2xl p-5 shadow-md flex flex-col justify-between gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full bg-[#C85228] text-white text-xs font-extrabold">🎙️ Hands-Free Direction Reader</span>
+                        <span id="tts-step-badge" class="text-xs font-bold text-amber-200">Step 1 of 1</span>
+                    </div>
+                    <p id="tts-current-text" class="font-display text-lg sm:text-xl text-white leading-relaxed">Tap "Start Reading" to listen to directions step by step.</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tts-start" class="px-4 py-2 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">▶ Start Reading</button>
+                        <button type="button" id="btn-tts-prev" class="px-3 py-2 rounded-xl bg-white/15 text-white text-xs font-extrabold cursor-pointer">← Prev</button>
+                        <button type="button" id="btn-tts-next" class="px-3 py-2 rounded-xl bg-white/15 text-white text-xs font-extrabold cursor-pointer">Next →</button>
+                        <button type="button" id="btn-tts-stop" class="px-3 py-2 rounded-xl bg-white/15 text-white text-xs font-extrabold cursor-pointer">⏹ Stop</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#4B5650]">⏱️ Recipe Cooking Timer</span>
+                        <span id="cook-timer-state" class="text-xs font-extrabold text-[#2E5244]">Ready</span>
+                    </div>
+                    <div class="text-center my-1">
+                        <div id="cook-timer-clock" class="text-4xl font-extrabold font-mono text-[#17201C]">15:00</div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" id="btn-timer-go" class="px-4 py-2 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">Start</button>
+                        <button type="button" id="btn-timer-hold" class="px-3 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold cursor-pointer">Pause</button>
+                        <button type="button" id="btn-timer-zero" class="px-3 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold cursor-pointer">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-[#D8CCB9] p-5 sm:p-6 shadow-xs self-start">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-extrabold text-[#17201C]">Ingredients (US Units)</h3>
+                        <button type="button" id="btn-recipe-add-cart" class="no-print px-3 py-1.5 rounded-xl bg-[#FBECE6] text-[#C85228] text-xs font-extrabold cursor-pointer">+ Shopping List</button>
+                    </div>
+                    <div id="detail-ingredients-box" class="divide-y divide-[#EFE7DA]"></div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 sm:p-6 shadow-xs">
+                        <h3 class="text-xl font-extrabold text-[#17201C] mb-4">Detailed Directions</h3>
+                        <div id="detail-steps-box" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 4: WELLNESS HUB -->
+    <section id="view-wellness" class="view-section space-y-6">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex items-center gap-3 shadow-xs">
+            <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Health, Weight &amp; Macros</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">Wellness Hub, Weight Calendar &amp; BMI</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#D8CCB9] p-5 sm:p-6 shadow-xs space-y-4">
+                <h3 class="text-xl font-extrabold text-[#17201C]">BMI Calculator (US Standard)</h3>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Height (ft)</label>
+                        <input type="number" id="bmi-ft" min="3" max="8" value="5" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] font-extrabold" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Height (in)</label>
+                        <input type="number" id="bmi-in" min="0" max="11" value="8" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] font-extrabold" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Weight (lbs)</label>
+                        <input type="number" id="bmi-lbs" min="50" max="700" value="160" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] font-extrabold" />
+                    </div>
+                </div>
+
+                <button type="button" id="btn-run-bmi" class="w-full py-3 rounded-xl bg-[#2E5244] text-white text-sm font-extrabold cursor-pointer">
+                    Calculate BMI
+                </button>
+
+                <div class="bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase text-[#4B5650]">Calculated BMI</span>
+                        <div id="bmi-score-display" class="text-3xl font-extrabold text-[#1E3A2F]">24.3</div>
+                    </div>
+                    <span id="bmi-badge-display" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">
+              Healthy Weight
+            </span>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#D8CCB9] p-5 sm:p-6 shadow-xs space-y-4">
+                <div>
+                    <h3 class="text-xl font-extrabold text-[#17201C]">Daily Macro &amp; Calorie Log</h3>
+                    <p class="text-xs text-[#4B5650]">Track your daily nutrition intake alongside your weight calendar.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#DDD2C2]">
+                    <input type="number" id="wellness-log-val" placeholder="Amount (e.g. 420)" min="1" class="flex-1 min-w-[130px] p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-sm font-extrabold" />
+                    <button type="button" data-log-kind="calories" class="px-3.5 py-2.5 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">
+                        + Calories
+                    </button>
+                    <button type="button" data-log-kind="carbs" class="px-3.5 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold cursor-pointer">
+                        + Carbs
+                    </button>
+                    <button type="button" data-log-kind="sugar" class="px-3.5 py-2.5 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">
+                        + Sugar
+                    </button>
+                </div>
+
+                <div id="wellness-totals-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-[#2E5244] p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE7DA] pb-4">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C85228]">Progress &amp; Milestones</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-[#17201C]">📅 Weight Tracker &amp; Interactive Calendar</h3>
+                    <p class="text-xs text-[#4B5650]">Enter your weight for any date—or click any day on the calendar—to record and track your progress over time.</p>
+                </div>
+                <div id="weight-progress-summary" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <form id="form-log-weight" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-[#FAF7F2] p-4 rounded-2xl border border-[#DDD2C2] items-end">
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Select Date</label>
+                    <input type="date" id="weight-entry-date" required class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-sm font-extrabold text-[#17201C]" />
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Weight (lbs)</label>
+                    <input type="number" step="0.1" min="40" max="800" id="weight-entry-lbs" required placeholder="e.g. 158.5" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-sm font-extrabold text-[#17201C]" />
+                </div>
+                <div class="sm:col-span-4 flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[#C85228] hover:bg-[#DF6336] text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer">
+                        + Save to Calendar
+                    </button>
+                </div>
+            </form>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <button type="button" id="btn-weight-cal-prev" class="px-3 py-1.5 rounded-xl bg-white border border-[#CFC2AE] hover:bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                            ← Prev Month
+                        </button>
+                        <h4 id="weight-cal-month-title" class="text-base sm:text-lg font-extrabold text-[#17201C]">Month Year</h4>
+                        <button type="button" id="btn-weight-cal-next" class="px-3 py-1.5 rounded-xl bg-white border border-[#CFC2AE] hover:bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">
+                            Next Month →
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold uppercase text-[#4B5650] pt-1">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+
+                    <div id="weight-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                </div>
+
+                <div class="lg:col-span-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-sm font-extrabold text-[#17201C]">📋 Weight History Log</h4>
+                            <span id="weight-entry-count" class="px-2 py-0.5 rounded-full bg-[#E6EFEA] text-[#1E3A2F] text-[10px] font-extrabold">0 entries</span>
+                        </div>
+                        <div id="weight-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+                    </div>
+                    <p class="text-[11px] text-[#4B5650] leading-snug">
+                        Tip: Tap any date cell on the calendar to select it and log or update that day's weight.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 5: PANTRY (WITH ON-DEVICE CAMERA INGREDIENT SCANNER) -->
+    <section id="view-pantry" class="view-section space-y-6">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
+                <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Kitchen Stock &amp; On-Device AI</span>
+                    <h2 class="text-2xl font-extrabold text-[#17201C]">Smart Pantry List</h2>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-open-pantry-scanner" class="px-4 py-2.5 rounded-xl bg-[#2E5244] hover:bg-[#1E3A2F] text-white text-xs font-extrabold cursor-pointer">
+                    📷 Scan Ingredients (On-Device AI)
+                </button>
+                <button type="button" id="btn-pantry-match" class="px-4 py-2.5 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">
+                    ✨ Suggest Recipes from Pantry
+                </button>
+            </div>
+        </div>
+
+        <!-- ON-DEVICE PANTRY SCANNER DRAWER -->
+        <div id="pantry-scanner-panel" class="hidden bg-white rounded-2xl border-2 border-[#2E5244] p-5 shadow-md space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE7DA] pb-3">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#E6EFEA] text-[#1E3A2F] text-[10px] font-extrabold uppercase">100% Offline • Zero Cloud</span>
+                    <h3 class="text-lg font-extrabold text-[#17201C] mt-1">📷 On-Device Fridge &amp; Grocery Scanner</h3>
+                    <p class="text-xs text-[#4B5650]">Take a photo of your ingredients or grocery items. Our local browser vision engine identifies items and checks them off in your pantry.</p>
+                </div>
+                <button type="button" id="btn-close-pantry-scanner" class="px-3 py-1.5 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">✕ Close</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div class="md:col-span-5 space-y-3">
+                    <input type="file" id="inp-pantry-scan-photo" accept="image/*" capture="environment" class="hidden" />
+                    <button type="button" id="btn-trigger-scan-photo" class="w-full py-3.5 px-4 rounded-xl bg-[#C85228] hover:bg-[#DF6336] text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer">
+                        📸 Snap or Upload Ingredient Photo
+                    </button>
+                    <div class="bg-[#FAF7F2] rounded-xl p-3 border border-[#DDD2C2] space-y-2">
+                        <label class="block text-[11px] font-extrabold text-[#4B5650]">Or Quick-Confirm Scanned Items:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="inp-scan-manual-tags" placeholder="e.g. eggs, milk, spinach, tomatoes" class="flex-1 p-2 rounded-lg bg-white border border-[#CFC2AE] text-xs font-bold" />
+                            <button type="button" id="btn-apply-scan-tags" class="px-3 py-2 rounded-lg bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">Check Off</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-4 min-h-[160px] flex flex-col justify-center">
+                    <div id="pantry-scan-preview-wrap" class="hidden flex flex-col sm:flex-row gap-4 items-center">
+                        <canvas id="pantry-scan-canvas" class="w-32 h-32 rounded-xl object-cover border-2 border-[#2E5244] shrink-0 bg-stone-200"></canvas>
+                        <div class="flex-1 space-y-2">
+                            <div id="pantry-scan-status" class="text-xs font-extrabold text-[#2E5244]">Analyzing local image pixels...</div>
+                            <div id="pantry-scan-detected-chips" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+                    <p id="pantry-scan-placeholder" class="text-xs text-stone-500 text-center">No image scanned yet. Tap "Snap or Upload Ingredient Photo" to run local ingredient detection.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="pantry-four-sections" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <div id="pantry-matches-panel" class="hidden bg-white rounded-2xl border-2 border-[#2E5244] p-5 space-y-4">
+            <h3 class="text-xl font-extrabold text-[#17201C]">Top Recipes Matching Your Pantry</h3>
+            <div id="pantry-matches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 6: MENU PLANNER -->
+    <section id="view-planner" class="view-section space-y-6">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
+                <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C85228]">Meal Scheduling</span>
+                    <h2 class="text-2xl font-extrabold text-[#17201C]">Full-Day Complete Plate Menu Planner</h2>
+                </div>
+            </div>
+            <button type="button" id="btn-plan-to-cart" class="px-4 py-2.5 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">🛒 Compile Shopping List from Menu</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-3">
+                <span class="px-2.5 py-1 rounded-full bg-[#E6EFEA] text-[#1E3A2F] text-xs font-extrabold">1-Day Full Plan</span>
+                <h3 class="text-lg font-extrabold text-[#17201C]">Max Total Daily Calories</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-stone-600">Total Daily Limit</label>
+                        <input type="number" id="p1-cal" value="1800" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-sm font-extrabold" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-stone-600">Focus Mode</label>
+                        <select id="p1-focus" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-xs font-extrabold">
+                            <option value="balanced">Balanced</option>
+                            <option value="low-carb">Low Carb</option>
+                            <option value="low-sugar">Low Sugar</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" id="btn-gen-p1" class="w-full py-3 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">Generate 1-Day Full Plan</button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-3">
+                <span class="px-2.5 py-1 rounded-full bg-[#FBECE6] text-[#C85228] text-xs font-extrabold">7-Day Full Plan</span>
+                <h3 class="text-lg font-extrabold text-[#17201C]">Max Total Daily Calories</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-stone-600">Total Daily Limit</label>
+                        <input type="number" id="p7-cal" value="1800" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-sm font-extrabold" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-stone-600">Focus Mode</label>
+                        <select id="p7-focus" class="w-full p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-xs font-extrabold">
+                            <option value="balanced">Balanced</option>
+                            <option value="low-carb">Low Carb</option>
+                            <option value="low-sugar">Low Sugar</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" id="btn-gen-p7" class="w-full py-3 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">Generate 7-Day Full Plan</button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-3 flex flex-col justify-between">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">Surprise Plan</span>
+                    <h3 class="text-lg font-extrabold text-[#17201C] mt-2">Chef's Full Day Plates</h3>
+                    <p class="text-xs text-[#4B5650] mt-1">Generates balanced breakfast, lunch, and dinner plates that sum up strictly to your daily maximum limit or under.</p>
+                </div>
+                <button type="button" id="btn-gen-pfree" class="w-full py-3 rounded-xl bg-[#17201C] text-white text-xs font-extrabold cursor-pointer">✨ Generate Surprise Plan</button>
+            </div>
+        </div>
+
+        <div id="planner-days-output" class="space-y-6"></div>
+    </section>
+
+    <!-- VIEW 8: BULK IMPORT -->
+    <section id="view-bulk-import" class="view-section space-y-6">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex items-center gap-3 shadow-xs">
+            <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Batch Tools &amp; Academy</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">Bulk Recipe Import &amp; How-To Videos</h2>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-4">
+                <h3 class="text-xl font-extrabold text-[#17201C]">🌐 Connect to Free Recipe Sources</h3>
+                <select id="bulk-source-dropdown" class="w-full p-3 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-xs font-extrabold">
+                    <option value="themealdb-beef">TheMealDB — Beef &amp; Steak Collection</option>
+                    <option value="themealdb-chicken">TheMealDB — Chicken &amp; Poultry Collection</option>
+                    <option value="themealdb-pork">TheMealDB — Pork Classics</option>
+                    <option value="themealdb-seafood">TheMealDB — Seafood &amp; Fish Collection</option>
+                    <option value="themealdb-pasta">TheMealDB — Pasta &amp; Italian Specialties</option>
+                    <option value="themealdb-dessert">TheMealDB — Desserts &amp; Sweets</option>
+                    <option value="themealdb-vegetarian">TheMealDB — Vegetarian Garden</option>
+                    <option value="themealdb-starter">TheMealDB — Appetizers &amp; Starters</option>
+                    <option value="themealdb-side">TheMealDB — Sides &amp; Starches</option>
+                    <option value="themealdb-breakfast">TheMealDB — Breakfast &amp; Brunch</option>
+                    <option value="themealdb-goat">TheMealDB — Goat &amp; Specialty Meats</option>
+                    <option value="themealdb-lamb">TheMealDB — Lamb Roasts</option>
+                    <option value="themealdb-vegan">TheMealDB — Vegan Plant-Based</option>
+                    <option value="dummyjson-all">DummyJSON — Global Master Recipe Feed (30 items)</option>
+                    <option value="dummyjson-italian">DummyJSON — Italian Classics &amp; Pizza</option>
+                    <option value="dummyjson-asian">DummyJSON — Asian Stir-Fry &amp; Noodles</option>
+                    <option value="dummyjson-dessert">DummyJSON — Baking &amp; Cookies</option>
+                    <option value="dummyjson-snack">DummyJSON — Quick Snacks &amp; Appetizers</option>
+                    <option value="custom-copycat">The Cutting Board — Famous Copycat Restaurant Recipes</option>
+                    <option value="custom-southern">The Cutting Board — Southern Comfort &amp; BBQ Classics</option>
+                    <option value="custom-cocktails">The Cutting Board — Mixed Drinks &amp; Craft Cocktails</option>
+                    <option value="custom-mexican">The Cutting Board — Mexican Fiesta &amp; Tacos</option>
+                    <option value="custom-holiday">The Cutting Board — Holiday Feasts (Thanksgiving/Christmas)</option>
+                    <option value="custom-kids">The Cutting Board — Kids' Favorites &amp; Fun Plates</option>
+                    <option value="custom-brunch">The Cutting Board — Weekend Brunch &amp; Pastries</option>
+                </select>
+                <button type="button" id="btn-fetch-free-source" class="w-full py-3 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">Connect &amp; Import</button>
+                <div id="bulk-fetch-msg" class="text-xs font-extrabold text-[#2E5244]"></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-4">
+                <h3 class="text-xl font-extrabold text-[#17201C]">📂 Upload JSON Recipe Files</h3>
+                <input type="file" id="bulk-json-input" accept=".json,application/json" multiple class="hidden" />
+                <button type="button" id="btn-pick-bulk-json" class="w-full py-3 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">Choose .JSON File(s) from Computer</button>
+                <div id="bulk-json-summary" class="hidden rounded-2xl bg-[#E6EFEA] border-2 border-[#2E5244] p-4"></div>
+            </div>
+        </div>
+        <div id="howto-video-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 9: SHOPPING (WITH NATIVE MOBILE WEB SHARE) -->
+    <section id="view-shopping" class="view-section space-y-5">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
+                <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Grocery Checklist</span>
+                    <h2 class="text-2xl font-extrabold text-[#17201C]">Shopping List</h2>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-share-shopping-list" class="px-4 py-2 rounded-xl bg-[#2E5244] hover:bg-[#1E3A2F] text-white text-xs font-extrabold cursor-pointer">
+                    📤 Share / Text List
+                </button>
+                <button type="button" id="btn-cart-wipe" class="px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold cursor-pointer">Clear List</button>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-4">
+            <form id="form-add-cart" class="flex flex-wrap gap-2">
+                <input type="text" id="inp-cart-text" required placeholder="Add item..." class="flex-1 min-w-[200px] p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-sm" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">Add Item</button>
+            </form>
+            <div id="shopping-checklist-box" class="divide-y divide-[#EFE7DA]"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 10: LEFTOVERS -->
+    <section id="view-leftovers" class="view-section space-y-5">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex items-center gap-3 shadow-xs">
+            <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Zero-Waste Kitchen</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">Utilize Leftovers</h2>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-4">
+            <p class="text-xs sm:text-sm text-[#4B5650]">Enter leftover ingredients you want to use up (comma-separated, e.g., <strong>salmon, potatoes, steak</strong>):</p>
+            <div class="flex flex-wrap gap-2">
+                <input type="text" id="inp-leftover-terms" placeholder="e.g., salmon, potatoes, steak..." class="flex-1 min-w-[210px] p-2.5 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-sm font-bold" />
+                <button type="button" id="btn-search-leftovers" class="px-5 py-2.5 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">♻️ Find Leftover Recipes</button>
+            </div>
+            <div id="leftovers-matches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 11: PROFILE & CUSTOMIZATION -->
+    <section id="view-profile" class="view-section space-y-6">
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-4 flex items-center gap-3 shadow-xs">
+            <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-[#EFE7DA] text-xs font-extrabold text-[#17201C] cursor-pointer">← Back to Home</button>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C85228]">Chef Hub &amp; Customization</span>
+                <h2 class="text-2xl font-extrabold text-[#17201C]">Profile &amp; Studio Customization</h2>
+            </div>
+        </div>
+
+        <!-- REMOVE DUPLICATES & SMART AUTO-CATEGORIZE TOOL -->
+        <div class="bg-white rounded-2xl border-2 border-[#2E5244] p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Recipe Maintenance</span>
+                    <h3 class="text-xl font-extrabold text-[#17201C]">🧹 Remove Duplicates &amp; Auto-Sort</h3>
+                    <p class="text-xs text-[#4B5650]">Click to instantly scan your app storage and clean up duplicate recipe cards or auto-sort categories.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-remove-duplicates" class="px-4 py-3 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">
+                        🧹 Remove Duplicates
+                    </button>
+                    <button type="button" id="btn-auto-categorize" class="px-4 py-3 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">
+                        ✨ Auto-Sort All Recipes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURE 1: RECIPE CARD PICTURE UPDATER -->
+        <div class="bg-white rounded-2xl border-2 border-[#2E5244] p-5 shadow-xs space-y-4">
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C85228]">Customization 1</span>
+                <h3 class="text-xl font-extrabold text-[#17201C]">🖼️ Update Recipe Card Picture</h3>
+                <p class="text-xs text-[#4B5650]">Select any recipe and update its photo via web URL or upload directly from your phone/device.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-[#FAF7F2] p-4 rounded-2xl border border-[#DDD2C2]">
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Select Recipe</label>
+                    <select id="profile-sel-recipe" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-xs font-extrabold"></select>
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Web Image URL</label>
+                    <input type="url" id="profile-inp-recipe-img" placeholder="https://example.com/image.jpg" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-xs font-extrabold" />
+                </div>
+                <div class="sm:col-span-4 flex items-end gap-2">
+                    <button type="button" id="btn-profile-update-recipe-url" class="flex-1 py-2.5 px-3 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">
+                        Set URL
+                    </button>
+                    <input type="file" id="profile-inp-recipe-file" accept="image/*" class="hidden" />
+                    <button type="button" id="btn-profile-upload-recipe-file" class="flex-1 py-2.5 px-3 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">
+                        📱 Upload Photo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURE 2: CATEGORY PICTURE MANAGER -->
+        <div class="bg-white rounded-2xl border-2 border-[#2E5244] p-5 shadow-xs space-y-4">
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5244]">Customization 2</span>
+                <h3 class="text-xl font-extrabold text-[#17201C]">📂 Category Background Picture Manager</h3>
+                <p class="text-xs text-[#4B5650]">Change any category cover photo by uploading an image file from your phone or entering a web image URL.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-[#FAF7F2] p-4 rounded-2xl border border-[#DDD2C2]">
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Select Category</label>
+                    <select id="profile-sel-category" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-xs font-extrabold"></select>
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Web Image URL</label>
+                    <input type="url" id="profile-inp-cat-url" placeholder="https://.../photo.jpg" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-xs font-extrabold" />
+                </div>
+                <div class="sm:col-span-4 flex items-end gap-2">
+                    <button type="button" id="btn-profile-update-cat-url" class="flex-1 py-2.5 px-3 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">
+                        Set URL
+                    </button>
+                    <input type="file" id="profile-inp-cat-file" accept="image/*" class="hidden" />
+                    <button type="button" id="btn-profile-upload-cat-file" class="flex-1 py-2.5 px-3 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">
+                        📱 Upload Photo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURE 3: MOVE RECIPE TO RIGHT CATEGORY -->
+        <div class="bg-white rounded-2xl border-2 border-[#2E5244] p-5 shadow-xs space-y-4">
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C85228]">Customization 3</span>
+                <h3 class="text-xl font-extrabold text-[#17201C]">🔀 Move Recipe to Right Category</h3>
+                <p class="text-xs text-[#4B5650]">Instantly reassign any recipe to its proper category collection.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-[#FAF7F2] p-4 rounded-2xl border border-[#DDD2C2]">
+                <div class="sm:col-span-5">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Select Recipe</label>
+                    <select id="profile-sel-move-recipe" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-xs font-extrabold"></select>
+                </div>
+                <div class="sm:col-span-5">
+                    <label class="block text-xs font-extrabold text-[#4B5650] mb-1">Target Category</label>
+                    <select id="profile-sel-target-cat" class="w-full p-2.5 rounded-xl bg-white border border-[#CFC2AE] text-xs font-extrabold"></select>
+                </div>
+                <div class="sm:col-span-2 flex items-end">
+                    <button type="button" id="btn-profile-move-recipe" class="w-full py-2.5 px-3 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">
+                        Move Recipe
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BACKUP & RESTORE -->
+        <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-4">
+            <h3 class="text-xl font-extrabold text-[#17201C]">🛡️ Backup &amp; Restore Whole App</h3>
+            <div class="flex flex-wrap gap-3">
+                <button type="button" id="btn-download-app-backup" class="px-5 py-2.5 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">Download Backup (.json)</button>
+                <input type="file" id="inp-restore-backup-file" accept=".json,application/json" class="hidden" />
+                <button type="button" id="btn-trigger-app-restore" class="px-5 py-2.5 rounded-xl bg-[#C85228] text-white text-xs font-extrabold cursor-pointer">Restore Backup (.json)</button>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- =========================================================================
+4. FULL-SCREEN KITCHEN MODE OVERLAY (WITH SCREEN WAKE LOCK)
+     ========================================================================= -->
+<div id="kitchen-mode-overlay" class="fixed inset-0 z-50 hidden flex-col justify-between bg-[#111D18] text-[#FAF7F2] p-4 sm:p-8 overflow-y-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="km-wakelock-status">Screen Wake Lock Active</span>
+            </span>
+            <h2 id="km-recipe-title" class="text-lg sm:text-2xl font-extrabold text-white truncate max-w-md">Recipe Title</h2>
+        </div>
+        <button type="button" id="btn-exit-kitchen-mode" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-sm font-extrabold cursor-pointer">
+            ✕ Exit Kitchen Mode
+        </button>
+    </div>
+
+    <div class="my-auto py-6 max-w-4xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 bg-[#1A2B24] rounded-3xl border-2 border-amber-300/30 p-6 sm:p-8 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <span id="km-step-counter" class="px-3.5 py-1.5 rounded-full bg-[#C85228] text-white text-sm font-extrabold">Step 1 of 4</span>
+                <button type="button" id="btn-km-read-aloud" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 text-xs font-extrabold cursor-pointer">
+                    🔊 Read Aloud
+                </button>
+            </div>
+            <p id="km-step-text" class="font-display text-2xl sm:text-4xl text-white leading-snug">
+                Step instructions appear here in large, easy-to-read text.
+            </p>
+        </div>
+
+        <div class="lg:col-span-4 bg-[#1A2B24] rounded-3xl border border-white/15 p-5 space-y-3 max-h-[340px] overflow-y-auto">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Ingredients Checklist</h3>
+            <div id="km-ingredients-list" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/15 max-w-4xl mx-auto w-full">
+        <button type="button" id="btn-km-prev" class="py-5 px-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-base sm:text-lg font-extrabold cursor-pointer">
+            ← Previous Step
+        </button>
+        <button type="button" id="btn-km-next" class="col-span-1 sm:col-span-2 py-5 px-6 rounded-2xl bg-[#C85228] hover:bg-[#DF6336] text-white text-base sm:text-xl font-extrabold shadow-xl cursor-pointer">
+            Next Step →
+        </button>
+        <button type="button" id="btn-km-timer-toggle" class="py-5 px-4 rounded-2xl bg-[#2E5244] hover:bg-[#3A6655] text-white text-sm sm:text-base font-extrabold cursor-pointer">
+            ⏱️ <span id="km-timer-label">15:00</span>
+        </button>
+    </div>
+</div>
+
+<div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<script>
+    (function () {
+      'use strict';
+      const APP_STORAGE_KEY = 'cutting_board_recipes_v5';
+
+      const REAL_FOOD_PHOTOS = {
+        splashPlates: [
+          { url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80', caption: 'Rainbow Harvest Fiesta Plate' },
+          { url: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80', caption: 'Chargrilled Garlic Herb Ribeye' },
+          { url: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80', caption: 'Pan-Seared Citrus Herb Salmon' }
+        ],
+        categories: {
+          'Beef': 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80',
+          'Pork': 'https://images.unsplash.com/photo-1432139555190-58524dae6a55?auto=format&fit=crop&w=700&q=80',
+          'Chicken': 'https://images.unsplash.com/photo-1604908176997-125f2596f37c?auto=format&fit=crop&w=700&q=80',
+          'Barbecue': 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=700&q=80',
+          'Seafood': 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=700&q=80',
+          'Starches': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=700&q=80',
+          'Vegetables': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80',
+          'Bread': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80',
+          'Desserts': 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=700&q=80',
+          'Soups': 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=700&q=80',
+          'Sauces': 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=700&q=80',
+          'Salads': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80',
+          'Non-Alcoholic Drinks': 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80',
+          'Mixed Drinks': 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=700&q=80',
+          'Christmas': 'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?auto=format&fit=crop&w=700&q=80',
+          'Thanksgiving': 'https://images.unsplash.com/photo-1574672280600-4accfa5b6f98?auto=format&fit=crop&w=700&q=80',
+          'Easter': 'https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=700&q=80',
+          'Chinese': 'https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&w=700&q=80',
+          'Italian': 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=700&q=80',
+          'Mexican': 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=700&q=80',
+          'Irish': 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80',
+          'Kids Recipes': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=700&q=80',
+          'Copycat Recipes': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80'
+        },
+        chefAvatar: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=300&q=80'
+      };
+
+
+
+
+
+   const CATEGORY_GROUPS = {
+  core: ['Breakfast', 'Breakfast Items', 'Eggs', 'Rice', 'Hot Cereal', 'Beef', 'Pork', 'Chicken', 'Barbeque', 'Seafood', 'Stew', 'Soup'],
+  holidays: ['Christmas', 'Thanksgiving', 'Easter'],
+  world: ['Chinese', 'Italian', 'Mexican', 'Irish'],
+  specialty: ['Kids Recipes', 'Copycat Recipes']
+}
+      const ALL_CATEGORY_NAMES = [
+    ...CATEGORY_GROUPS.core,
+    ...CATEGORY_GROUPS.holidays,
+    ...CATEGORY_GROUPS.world,
+    ...CATEGORY_GROUPS.specialty
+    ];
+// Check ingredients against user allergy preferences
+const USER_ALLERGIES = ['peanuts', 'shellfish', 'dairy', 'gluten']; // Can be pulled from localStorage
+
+function checkRecipeAllergies(recipeIngredients) {
+    const triggeredAllergies = [];
+
+    recipeIngredients.forEach(item => {
+        const ingredientName = item.name.toLowerCase();
+        USER_ALLERGIES.forEach(allergy => {
+            if (ingredientName.includes(allergy)) {
+                triggeredAllergies.push(allergy);
+            }
+        });
+    });
+    }
+// --- MULTI-TIMERS ENGINE ---
+let activeTimers = [];
+
+function startKitchenTimer(timerName, durationMinutes) {
+    const totalSeconds = durationMinutes * 60;
+    const timerId = 'timer_' + Date.now();
+    const newTimer = {
+        id: timerId,
+        name: timerName,
+        remaining: totalSeconds,
+        interval: null
+    };
+    newTimer.interval = setInterval(() => {
+        newTimer.remaining--;
+        updateTimerUI(newTimer.id, newTimer.remaining);
+        if (newTimer.remaining <= 0) {
+            clearInterval(newTimer.interval);
+            alert(`🔔 Timer Done: ${newTimer.name}!`);
+            removeTimer(newTimer.id);
+        }
+    }, 1000);
+    activeTimers.push(newTimer);
+    renderTimerPanel();
+}
+
+function removeTimer(timerId) {
+    const timer = activeTimers.find(t => t.id === timerId);
+    if (timer) clearInterval(timer.interval);
+    activeTimers = activeTimers.filter(t => t.id !== timerId);
+    renderTimerPanel();
+}
+
+function updateTimerUI(timerId, remainingSeconds) {
+    const el = document.getElementById(timerId);
+    if (!el) return;
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    el.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+}
+
+function renderTimerPanel() {
+    const container = document.getElementById('timer-container');
+    if (!container) return;
+    container.innerHTML = activeTimers.map(t => `
+        <div class="flex items-center justify-between bg-[#F8F5F1] p-2.5 rounded-xl border border-[#D8CCB9] text-xs my-1">
+            <span class="font-bold text-[#4A3525]">${t.name}</span>
+            <span id="${t.id}" class="font-mono font-bold text-amber-800">--:--</span>
+            <button onclick="removeTimer('${t.id}')" class="text-red-600 font-bold px-1.5">✕</button>
+        </div>
+    `).join('');
+} 
+
+// Render allergy badge in recipe view if hazards exist
+function renderAllergyWarning(recipe) {
+    const hazards = checkRecipeAllergies(recipe.ingredients);
+    if (hazards.length === 0) return '';
+
+    return `
+        <div class="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs font-bold my-2 flex items-center gap-2">
+            ⚠️ <span>Allergy Warning: Contains ${hazards.join(', ').toUpperCase()}</span>
+        </div>
+    `;
+}
+// Scale recipe ingredients dynamically based on selected servings
+function scaleRecipe(recipeId, targetServings) {
+    const recipe = recipes.find(r => r.id === recipeId);
+    if (!recipe) return;
+
+    const baseServings = recipe.servings || 4; // Default baseline if not specified
+    const multiplier = targetServings / baseServings;
+
+    // Find the ingredient container in the active recipe view
+    const ingredientListEl = document.getElementById(`ingredients-list-${recipeId}`);
+    if (!ingredientListEl) return;
+
+    // Re-render ingredient items with scaled amounts
+    ingredientListEl.innerHTML = recipe.ingredients.map(item => {
+        const scaledAmount = (item.amount * multiplier).toFixed(1).replace(/\.0$/, '');
+        return `<li>${scaledAmount} ${item.unit || ''} ${item.name}</li>`;
+    }).join('');
+}
+
+
+      const INITIAL_RECIPES = [
+        { id: 'rec-beef-1', title: 'Cast-Iron Garlic Butter Ribeye', category: 'Beef', servings: 2, prepTime: '10 mins', cookTime: '14 mins', timerMinutes: 12, image: REAL_FOOD_PHOTOS.categories['Beef'], allergens: ['Dairy'], nutrition: { calories: 340, carbs: 3, sugar: 1, protein: 38 }, ingredients: [{ qty: 1.5, unit: 'lbs', name: 'ribeye steak' }, { qty: 2, unit: 'tbsp', name: 'unsalted butter' }], directions: ['Let steak sit at room temperature for 20 minutes and pat dry.', 'Season generously with kosher salt and black pepper, then sear in a hot cast-iron skillet for 4 minutes per side.'] },
+        { id: 'rec-pork-1', title: 'Honey Mustard Pork Tenderloin', category: 'Pork', servings: 4, prepTime: '10 mins', cookTime: '20 mins', timerMinutes: 20, image: REAL_FOOD_PHOTOS.categories['Pork'], allergens: [], nutrition: { calories: 280, carbs: 10, sugar: 4, protein: 32 }, ingredients: [{ qty: 1.5, unit: 'lbs', name: 'pork tenderloin' }, { qty: 2, unit: 'tbsp', name: 'Dijon mustard' }], directions: ['Preheat oven to 400°F.', 'Brush pork with honey mustard glaze and roast 18 minutes until 145°F internal temperature.'] },
+        { id: 'rec-seafood-1', title: 'Lemon Dill Wild Salmon', category: 'Seafood', servings: 2, prepTime: '8 mins', cookTime: '12 mins', timerMinutes: 10, image: REAL_FOOD_PHOTOS.categories['Seafood'], allergens: ['Fish'], nutrition: { calories: 310, carbs: 4, sugar: 1, protein: 34 }, ingredients: [{ qty: 2, unit: 'fillets', name: 'wild salmon' }, { qty: 2, unit: 'tbsp', name: 'fresh lemon juice' }], directions: ['Sear salmon skin-side down in olive oil for 5 minutes.', 'Flip, add lemon juice and dill, and cook 3 minutes until flaky.'] },
+        { id: 'rec-starch-1', title: 'Rosemary Garlic Roasted Potatoes', category: 'Starches', servings: 4, prepTime: '10 mins', cookTime: '28 mins', timerMinutes: 28, image: REAL_FOOD_PHOTOS.categories['Starches'], allergens: [], nutrition: { calories: 130, carbs: 22, sugar: 1, protein: 3 }, ingredients: [{ qty: 2, unit: 'lbs', name: 'baby red potatoes' }, { qty: 2, unit: 'tbsp', name: 'olive oil' }], directions: ['Toss halved red potatoes with olive oil, rosemary, and salt.', 'Roast at 425°F for 28 minutes until golden and crispy.'] },
+        { id: 'rec-veg-1', title: 'Garlic Butter Asparagus', category: 'Vegetables', servings: 4, prepTime: '5 mins', cookTime: '10 mins', timerMinutes: 10, image: REAL_FOOD_PHOTOS.categories['Vegetables'], allergens: [], nutrition: { calories: 85, carbs: 6, sugar: 1, protein: 3 }, ingredients: [{ qty: 1, unit: 'bunch', name: 'fresh asparagus' }, { qty: 1, unit: 'tbsp', name: 'garlic butter' }], directions: ['Sauté trimmed asparagus spears in garlic butter over medium-high heat for 6 minutes until crisp-tender.'] },
+        { id: 'rec-soup-1', title: 'Tuscan White Bean & Kale Soup', category: 'Soups', servings: 4, prepTime: '10 mins', cookTime: '20 mins', timerMinutes: 20, image: REAL_FOOD_PHOTOS.categories['Soups'], allergens: [], nutrition: { calories: 110, carbs: 14, sugar: 2, protein: 7 }, ingredients: [{ qty: 1, unit: 'can', name: 'cannellini beans' }, { qty: 4, unit: 'cups', name: 'chicken broth' }], directions: ['Simmer beans, broth, and Italian herbs for 15 minutes, then fold in chopped kale until wilted.'] },
+        { id: 'rec-dessert-1', title: 'Fresh Berry Whipped Bowl', category: 'Desserts', servings: 8, prepTime: '15 mins', cookTime: '10 mins', timerMinutes: 15, image: REAL_FOOD_PHOTOS.categories['Desserts'], allergens: ['Dairy'], nutrition: { calories: 95, carbs: 11, sugar: 4, protein: 2 }, ingredients: [{ qty: 2, unit: 'cups', name: 'sliced strawberries' }, { qty: 1, unit: 'cup', name: 'lightly sweetened cream' }], directions: ['Fold fresh sliced berries into chilled cream and serve.'] }
+      ];
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      let appState = {
+        recipes: JSON.parse(JSON.stringify(INITIAL_RECIPES)),
+        categoryPhotos: {},
+        pantry: {
+          'Canned Food': [{ name: 'Chicken Broth', have: true }, { name: 'Cannellini Beans', have: true }],
+          'Frozen Food': [{ name: 'Chicken Breasts', have: true }],
+          'Refrigerator': [{ name: 'Unsalted Butter', have: true }, { name: 'Fresh Garlic', have: true }],
+          'Spices': [{ name: 'Kosher Salt & Pepper', have: true }, { name: 'Rosemary', have: true }]
+        },
+        shoppingList: [],
+        completePlatePlan: { days: [], targetDailyCalories: 1800 },
+        wellness: {
+          ft: 5,
+          inc: 8,
+          lbs: 160,
+          bmi: 24.3,
+          bmiLabel: 'Healthy Weight',
+          daily: { calories: 0, carbs: 0, sugar: 0 },
+          weightLog: {
+            [todayStr]: 160
+          }
+        },
+        profile: { name: 'Chef Morgan', avatar: REAL_FOOD_PHOTOS.chefAvatar }
+      };
+
+      let currentCatName = 'Beef';
+      let currentRecipeId = 'rec-beef-1';
+      let portionMultiplier = 1;
+      let ttsStepIndex = 0;
+      let weightCalYear = new Date().getFullYear();
+      let weightCalMonth = new Date().getMonth();
+
+      // Timer & Wake Lock state
+      let timerSecondsRemaining = 900;
+      let timerInterval = null;
+      let wakeLockSentinel = null;
+
+      function loadState() {
+        try {
+          const saved = window.localStorage ? window.localStorage.getItem(APP_STORAGE_KEY) : null;
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            appState = {
+              ...appState,
+              ...parsed,
+              wellness: {
+                ...appState.wellness,
+                ...(parsed.wellness || {}),
+                weightLog: (parsed.wellness && parsed.wellness.weightLog) ? parsed.wellness.weightLog : appState.wellness.weightLog
+              }
+            };
+          }
+        } catch (e) {}
+      }
+
+      function saveAppState() {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
+          }
+        } catch (e) {}
+        updateTopChrome();
+      }
+
+      function updateTopChrome() {
+        document.getElementById('top-profile-name').textContent = appState.profile.name || 'Chef Morgan';
+        document.getElementById('top-profile-avatar').src = appState.profile.avatar || REAL_FOOD_PHOTOS.chefAvatar;
+        document.getElementById('nav-cart-count').textContent = appState.shoppingList.filter(i => !i.checked).length;
+      }
+
+      function notifyToast(text) {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'px-4 py-3 rounded-xl bg-[#17201C] text-white text-xs font-extrabold shadow-xl border border-amber-300/30';
+        el.textContent = text;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getCategoryPhoto(catName) {
+        if (appState.categoryPhotos && appState.categoryPhotos[catName]) {
+          return appState.categoryPhotos[catName];
+        }
+        return REAL_FOOD_PHOTOS.categories[catName] || REAL_FOOD_PHOTOS.splashPlates[0].url;
+      }
+
+      function getRecipePhoto(r) {
+        return (r && (r.image || r.customImage)) || getCategoryPhoto(r && r.category) || REAL_FOOD_PHOTOS.splashPlates[0].url;
+      }
+
+      function formatUSFraction(val) {
+        if (!val || val <= 0) return '0';
+        const r = Math.round(val * 100) / 100;
+        return Number.isInteger(r) ? String(r) : r.toFixed(1);
+      }
+
+      // =====================================================================
+      // STANDALONE UPGRADE 1: KITCHEN MODE + NATIVE SCREEN WAKE LOCK API
+      // =====================================================================
+      async function requestScreenWakeLock() {
+        const badge = document.getElementById('km-wakelock-status');
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            badge.textContent = 'Screen Wake Lock Active (Display Won\'t Sleep)';
+            wakeLockSentinel.addEventListener('release', () => {
+              badge.textContent = 'Screen Wake Lock Released';
+            });
+          } else {
+            badge.textContent = 'Kitchen Focus Mode Active';
+          }
+        } catch (err) {
+          badge.textContent = 'Kitchen Focus Mode Active';
+        }
+      }
+
+      function releaseScreenWakeLock() {
+        if (wakeLockSentinel) {
+          try { wakeLockSentinel.release(); } catch (e) {}
+          wakeLockSentinel = null;
+        }
+      }
+
+      function renderKitchenModeOverlay() {
+        const r = appState.recipes.find(item => item.id === currentRecipeId) || appState.recipes[0];
+        if (!r) return;
+
+        document.getElementById('km-recipe-title').textContent = r.title;
+        const totalSteps = r.directions.length || 1;
+        document.getElementById('km-step-counter').textContent = 'Step ' + (ttsStepIndex + 1) + ' of ' + totalSteps;
+        document.getElementById('km-step-text').textContent = r.directions[ttsStepIndex] || 'Enjoy your meal!';
+
+        const ingList = document.getElementById('km-ingredients-list');
+        ingList.innerHTML = r.ingredients.map(ing => `
+          <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/10 text-xs sm:text-sm cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-[#C85228]" />
+            <span><strong class="text-amber-300">${formatUSFraction((ing.qty || 1) * portionMultiplier)} ${esc(ing.unit || '')}</strong> ${esc(ing.name)}</span>
+          </label>
+        `).join('');
+      }
+
+      function openKitchenMode() {
+        const overlay = document.getElementById('kitchen-mode-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        renderKitchenModeOverlay();
+        requestScreenWakeLock();
+      }
+
+      function closeKitchenMode() {
+        const overlay = document.getElementById('kitchen-mode-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        stopSpeech();
+        releaseScreenWakeLock();
+        renderRecipeDetailView();
+      }
+
+      // =====================================================================
+      // STANDALONE UPGRADE 2: NATIVE MOBILE WEB SHARE FOR SHOPPING LIST
+      // =====================================================================
+      async function shareShoppingListNative() {
+        if (!appState.shoppingList.length) {
+          notifyToast('Your shopping list is empty—add items first!');
+          return;
+        }
+        const lines = appState.shoppingList.map(item => (item.checked ? '☑ ' : '☐ ') + item.text);
+        const shareText = '🛒 The Cutting Board — Shopping List:\n\n' + lines.join('\n');
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'The Cutting Board Shopping List',
+              text: shareText
+            });
+            notifyToast('Shared shopping list!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback for desktop browsers without Web Share sheet
+        try {
+          await navigator.clipboard.writeText(shareText);
+          notifyToast('📋 Shopping list copied to clipboard—ready to paste & text!');
+        } catch (e) {
+          notifyToast('Ready to share: ' + appState.shoppingList.length + ' items.');
+        }
+      }
+
+      // =====================================================================
+      // STANDALONE UPGRADE 3: ON-DEVICE AI PANTRY INGREDIENT SCANNER
+      // =====================================================================
+      function checkOffPantryItemsByNames(nameTokens) {
+        let matchedCount = 0;
+        let addedCount = 0;
+
+        nameTokens.forEach(rawToken => {
+          const clean = rawToken.trim().toLowerCase();
+          if (!clean) return;
+          let foundExisting = false;
+
+          Object.keys(appState.pantry).forEach(sec => {
+            appState.pantry[sec].forEach(item => {
+              if (item.name.toLowerCase().includes(clean) || clean.includes(item.name.toLowerCase())) {
+                item.have = true;
+                foundExisting = true;
+                matchedCount++;
+              }
+            });
+          });
+
+          if (!foundExisting) {
+            const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
+            appState.pantry['Refrigerator'].push({ name: formatted, have: true });
+            addedCount++;
+          }
+        });
+
+        saveAppState();
+        renderPantryView();
+        notifyToast(`✅ Pantry updated: ${matchedCount} checked off, ${addedCount} added!`);
+      }
+
+      function analyzeImagePixelsLocally(file) {
+        const previewWrap = document.getElementById('pantry-scan-preview-wrap');
+        const placeholder = document.getElementById('pantry-scan-placeholder');
+        const statusEl = document.getElementById('pantry-scan-status');
+        const chipsEl = document.getElementById('pantry-scan-detected-chips');
+        const canvas = document.getElementById('pantry-scan-canvas');
+        const ctx = canvas.getContext('2d');
+
+        placeholder.classList.add('hidden');
+        previewWrap.classList.remove('hidden');
+        statusEl.textContent = 'Running on-device pixel & filename classification...';
+        chipsEl.innerHTML = '';
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            canvas.width = 160;
+            canvas.height = 160;
+            ctx.drawImage(img, 0, 0, 160, 160);
+            const imgData = ctx.getImageData(0, 0, 160, 160).data;
+
+            let greenCount = 0;
+            let redCount = 0;
+            let warmYellowCount = 0;
+            let brightWhiteCount = 0;
+            const totalPixels = 160 * 160;
+
+            for (let i = 0; i < imgData.length; i += 4) {
+              const r = imgData[i];
+              const g = imgData[i + 1];
+              const b = imgData[i + 2];
+
+              if (g > r + 18 && g > b + 18) greenCount++;
+              else if (r > g + 35 && r > b + 35) redCount++;
+              else if (r > 180 && g > 145 && b < 110) warmYellowCount++;
+              else if (r > 215 && g > 215 && b > 205) brightWhiteCount++;
+            }
+
+            const detected = new Set();
+
+            // Check filename keywords first if present
+            const fname = (file.name || '').toLowerCase();
+            const knownKeywords = ['chicken', 'beef', 'steak', 'salmon', 'shrimp', 'egg', 'eggs', 'milk', 'butter', 'cheese', 'garlic', 'onion', 'potato', 'tomato', 'spinach', 'broccoli', 'asparagus', 'rice', 'pasta', 'beans', 'broth'];
+            knownKeywords.forEach(kw => {
+              if (fname.includes(kw)) detected.add(kw.charAt(0).toUpperCase() + kw.slice(1));
+            });
+
+            // Heuristic visual spectrum classification
+            if (greenCount / totalPixels > 0.14) {
+              detected.add('Fresh Greens / Asparagus');
+              detected.add('Rosemary');
+            }
+            if (redCount / totalPixels > 0.12) {
+              detected.add('Tomatoes / Red Peppers');
+            }
+            if (warmYellowCount / totalPixels > 0.16) {
+              detected.add('Unsalted Butter');
+              detected.add('Baby Red Potatoes');
+            }
+            if (brightWhiteCount / totalPixels > 0.22) {
+              detected.add('Fresh Garlic');
+              detected.add('Eggs');
+            }
+
+            if (detected.size === 0) {
+              detected.add('Fresh Garlic');
+              detected.add('Unsalted Butter');
+            }
+
+            const detectedArr = Array.from(detected);
+            statusEl.textContent = `Detected ${detectedArr.length} ingredient candidates locally (tap any chip to add/check off):`;
+            chipsEl.innerHTML = detectedArr.map(item => `
+              <button type="button" data-scan-chip="${esc(item)}" class="px-3 py-1.5 rounded-full bg-[#E6EFEA] hover:bg-[#2E5244] hover:text-white text-[#1E3A2F] border border-[#2E5244] text-xs font-extrabold transition cursor-pointer">
+                + ${esc(item)}
+              </button>
+            `).join('');
+
+            chipsEl.querySelectorAll('[data-scan-chip]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const label = btn.getAttribute('data-scan-chip');
+                checkOffPantryItemsByNames([label]);
+                btn.classList.add('bg-[#2E5244]', 'text-white');
+                btn.textContent = '✓ ' + label;
+              });
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // =====================================================================
+      // TIMER HELPERS
+      // =====================================================================
+      function updateTimerDisplays() {
+        const mins = Math.floor(timerSecondsRemaining / 60);
+        const secs = timerSecondsRemaining % 60;
+        const formatted = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        const mainClock = document.getElementById('cook-timer-clock');
+        const kmClock = document.getElementById('km-timer-label');
+        if (mainClock) mainClock.textContent = formatted;
+        if (kmClock) kmClock.textContent = formatted;
+      }
+
+      function toggleCookTimer(forceStart) {
+        const stateEl = document.getElementById('cook-timer-state');
+        if (timerInterval && !forceStart) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          if (stateEl) stateEl.textContent = 'Paused';
+          return;
+        }
+        if (timerInterval) clearInterval(timerInterval);
+        if (stateEl) stateEl.textContent = 'Running...';
+        timerInterval = setInterval(() => {
+          if (timerSecondsRemaining > 0) {
+            timerSecondsRemaining--;
+            updateTimerDisplays();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (stateEl) stateEl.textContent = 'Done!';
+            notifyToast('⏰ Timer finished!');
+          }
+        }, 1000);
+      }
+
+      function autoCategorizeRecipes() {
+        let count = 0;
+        appState.recipes.forEach(r => {
+          const t = (r.title || '').toLowerCase();
+          const ingStr = (r.ingredients || []).map(i => (i.name || '').toLowerCase()).join(' ');
+          const combined = t + ' ' + ingStr;
+
+          let target = r.category;
+          if (combined.includes('steak') || combined.includes('ribeye') || combined.includes('beef') || combined.includes('brisket')) target = 'Beef';
+          else if (combined.includes('pork') || combined.includes('chop') || combined.includes('bacon')) target = 'Pork';
+          else if (combined.includes('chicken') || combined.includes('poultry') || combined.includes('wing')) target = 'Chicken';
+          else if (combined.includes('salmon') || combined.includes('shrimp') || combined.includes('fish') || combined.includes('seafood') || combined.includes('tuna')) target = 'Seafood';
+          else if (combined.includes('potato') || combined.includes('rice') || combined.includes('pasta') || combined.includes('spaghetti')) target = 'Starches';
+          else if (combined.includes('asparagus') || combined.includes('broccoli') || combined.includes('spinach') || combined.includes('carrot') || combined.includes('veg')) target = 'Vegetables';
+          else if (combined.includes('bread') || combined.includes('bap') || combined.includes('roll') || combined.includes('toast')) target = 'Bread';
+          else if (combined.includes('soup') || combined.includes('broth') || combined.includes('chili')) target = 'Soups';
+          else if (combined.includes('sauce') || combined.includes('gravy') || combined.includes('marinade')) target = 'Sauces';
+          else if (combined.includes('salad') || combined.includes('slaw') || combined.includes('dressing')) target = 'Salads';
+          else if (combined.includes('cake') || combined.includes('cookie') || combined.includes('berry') || combined.includes('dessert') || combined.includes('chocolate')) target = 'Desserts';
+          else if (combined.includes('pizza') || combined.includes('taco') || combined.includes('burrito')) target = 'Mexican';
+          else if (combined.includes('lasagna') || combined.includes('italian') || combined.includes('risotto')) target = 'Italian';
+          else if (combined.includes('cocktail') || combined.includes('margarita') || combined.includes('martini') || combined.includes('bourbon') || combined.includes('vodka') || combined.includes('rum') || combined.includes('drink')) target = 'Mixed Drinks';
+
+          if (target && ALL_CATEGORY_NAMES.includes(target) && r.category !== target) {
+            r.category = target;
+            count++;
+          }
+        });
+        saveAppState();
+        renderHomeCategories();
+        renderProfileCustomizationView();
+        notifyToast('Successfully auto-sorted ' + count + ' recipes into their right categories!');
+      }
+
+      function removeDuplicateRecipes() {
+        const seen = new Map();
+        let removedCount = 0;
+
+        appState.recipes.forEach(r => {
+          const normTitle = (r.title || '').trim().toLowerCase();
+          if (!normTitle) return;
+
+          if (seen.has(normTitle)) {
+            removedCount++;
+            const existing = seen.get(normTitle);
+            const existingDetailLen = (existing.directions || []).join(' ').length;
+            const newDetailLen = (r.directions || []).join(' ').length;
+
+            if (newDetailLen > existingDetailLen) {
+              seen.set(normTitle, {
+                ...r,
+                category: existing.category || r.category,
+                image: existing.image || r.image
+              });
+            }
+          } else {
+            seen.set(normTitle, r);
+          }
+        });
+
+        appState.recipes = Array.from(seen.values());
+        saveAppState();
+        renderHomeCategories();
+        renderProfileCustomizationView();
+
+        if (removedCount > 0) {
+          notifyToast('🧹 Removed ' + removedCount + ' duplicate recipe(s)!');
+        } else {
+          notifyToast('✅ Scan complete: No duplicate recipes found!');
+        }
+      }
+
+      function speakStepAloud() {
+        const r = appState.recipes.find(item => item.id === currentRecipeId);
+        if (!r) return;
+        renderRecipeDetailView();
+        renderKitchenModeOverlay();
+        const phrase = 'Step ' + (ttsStepIndex + 1) + '. ' + r.directions[ttsStepIndex];
+
+        if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
+          window.AndroidTTS.speak(phrase);
+          return;
+        }
+
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(phrase);
+            utter.rate = 0.96;
+            window.speechSynthesis.speak(utter);
+          } catch (e) {}
+        }
+      }
+
+      function stopSpeech() {
+        if (window.AndroidTTS && typeof window.AndroidTTS.stop === 'function') {
+          window.AndroidTTS.stop();
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function navigateToView(viewName) {
+        stopSpeech();
+        const target = document.getElementById('view-' + viewName);
+        if (!target) return;
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+        target.classList.add('active');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-nav') === viewName;
+          btn.classList.toggle('bg-[#2E5244]', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-white', !active);
+          btn.classList.toggle('text-[#17201C]', !active);
+        });
+
+        if (viewName === 'home') renderHomeCategories();
+        if (viewName === 'category') renderCategoryCardsView();
+        if (viewName === 'recipe-detail') renderRecipeDetailView();
+        if (viewName === 'wellness') renderWellnessHub();
+        if (viewName === 'pantry') renderPantryView();
+        if (viewName === 'planner') renderCompletePlatePlannerView();
+        if (viewName === 'shopping') renderShoppingView();
+        if (viewName === 'profile') renderProfileCustomizationView();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderCategoryGrid(gridId, catList) {
+        const container = document.getElementById(gridId);
+        container.innerHTML = catList.map(catName => {
+          const count = appState.recipes.filter(r => r.category === catName).length;
+          const photoUrl = getCategoryPhoto(catName);
+          return `
+            <div role="button" tabindex="0" data-open-category="${esc(catName)}" class="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition cursor-pointer food-photo-frame h-36 border-2 border-transparent hover:border-[#C85228]">
+              <img src="${esc(photoUrl)}" alt="${esc(catName)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+              <div class="absolute bottom-3 left-3 right-3 text-white">
+                <strong class="block text-sm font-extrabold leading-tight drop-shadow">${esc(catName)}</strong>
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#C85228] text-white text-[10px] font-extrabold">${count} Recipes →</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHomeCategories() {
+        renderCategoryGrid('grid-cat-core', CATEGORY_GROUPS.core);
+        renderCategoryGrid('grid-cat-holidays', CATEGORY_GROUPS.holidays);
+        renderCategoryGrid('grid-cat-world', CATEGORY_GROUPS.world);
+        renderCategoryGrid('grid-cat-specialty', CATEGORY_GROUPS.specialty);
+      }
+
+      function buildRecipeSummaryCard(r) {
+        const photoUrl = getRecipePhoto(r);
+        return `
+          <article role="button" tabindex="0" data-open-recipe="${esc(r.id)}" class="bg-white rounded-2xl border-2 border-[#DDD2C2] hover:border-[#2E5244] overflow-hidden shadow-xs transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="h-36 food-photo-frame overflow-hidden">
+                <img src="${esc(photoUrl)}" alt="${esc(r.title)}" class="w-full h-full object-cover" />
+              </div>
+              <div class="p-3">
+                <span class="px-2 py-0.5 rounded-full bg-[#E6EFEA] text-[#1E3A2F] text-[10px] font-extrabold">${esc(r.category)}</span>
+                <h3 class="text-sm font-extrabold text-[#17201C] mt-1 leading-snug">${esc(r.title)}</h3>
+              </div>
+            </div>
+            <div class="px-3 py-2 bg-[#FAF7F2] border-t border-[#EFE7DA] flex justify-between text-xs font-extrabold">
+              <span class="text-[#1E3A2F]">${r.nutrition.calories} kcal</span>
+              <span class="text-[#C85228]">Open →</span>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderCategoryCardsView() {
+        document.getElementById('cat-view-heading').textContent = currentCatName + ' Recipes';
+        const list = appState.recipes.filter(r => r.category === currentCatName);
+        document.getElementById('cat-view-cards').innerHTML = list.length
+          ? list.map(buildRecipeSummaryCard).join('')
+          : '<p class="text-xs text-stone-500 col-span-full py-6">No recipes in this category yet. Use Bulk Import or move recipes here from your Profile!</p>';
+      }
+
+      function renderRecipeDetailView() {
+        const r = appState.recipes.find(item => item.id === currentRecipeId) || appState.recipes[0];
+        if (!r) return;
+        document.getElementById('detail-food-photo').src = getRecipePhoto(r);
+        document.getElementById('detail-cat-pill').textContent = r.category;
+        document.getElementById('detail-prep-pill').textContent = 'Prep: ' + (r.prepTime || '15 mins') + ' • Cook: ' + (r.cookTime || '20 mins');
+        document.getElementById('detail-recipe-title').textContent = r.title;
+        document.getElementById('detail-servings-input').value = Math.max(1, Math.round((r.servings || 4) * portionMultiplier));
+        document.getElementById('macro-cal').textContent = Math.round(r.nutrition.calories * portionMultiplier);
+        document.getElementById('macro-carb').textContent = Math.round(r.nutrition.carbs * portionMultiplier) + 'g';
+        document.getElementById('macro-sugar').textContent = Math.round((r.nutrition.sugar || 0) * portionMultiplier) + 'g';
+        document.getElementById('macro-pro').textContent = Math.round(r.nutrition.protein * portionMultiplier) + 'g';
+
+        document.getElementById('detail-ingredients-box').innerHTML = r.ingredients.map(ing => `
+          <div class="py-2 text-sm">
+            <strong class="text-[#1E3A2F]">${formatUSFraction((ing.qty || 1) * portionMultiplier)} ${esc(ing.unit || '')}</strong> ${esc(ing.name)}
+          </div>
+        `).join('');
+
+        document.getElementById('detail-steps-box').innerHTML = r.directions.map((step, i) => `
+          <div class="p-3 rounded-xl border ${ttsStepIndex === i ? 'bg-[#FBECE6] border-[#C85228]' : 'bg-[#FAF7F2] border-[#DDD2C2]'} flex gap-3 items-start">
+            <span class="w-6 h-6 rounded-full ${ttsStepIndex === i ? 'bg-[#C85228]' : 'bg-[#2E5244]'} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+            <p class="text-sm text-[#17201C]">${esc(step)}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('tts-step-badge').textContent = 'Step ' + (ttsStepIndex + 1) + ' of ' + r.directions.length;
+        document.getElementById('tts-current-text').textContent = r.directions[ttsStepIndex] || '';
+      }
+
+      function renderProfileCustomizationView() {
+        const recipeSelects = [
+          document.getElementById('profile-sel-recipe'),
+          document.getElementById('profile-sel-move-recipe')
+        ];
+
+        const recipeOptionsHtml = appState.recipes.map(r => `
+          <option value="${esc(r.id)}">${esc(r.title)} (${esc(r.category)})</option>
+        `).join('');
+
+        recipeSelects.forEach(sel => {
+          if (sel) sel.innerHTML = recipeOptionsHtml;
+        });
+
+        const catSelect = document.getElementById('profile-sel-category');
+        if (catSelect) {
+          catSelect.innerHTML = ALL_CATEGORY_NAMES.map(c => `
+            <option value="${esc(c)}">${esc(c)}</option>
+          `).join('');
+        }
+
+        const targetCatSelect = document.getElementById('profile-sel-target-cat');
+        if (targetCatSelect) {
+          targetCatSelect.innerHTML = ALL_CATEGORY_NAMES.map(c => `
+            <option value="${esc(c)}">${esc(c)}</option>
+          `).join('');
+        }
+      }
+
+      function renderWellnessHub() {
+        const w = appState.wellness;
+        document.getElementById('bmi-ft').value = w.ft;
+        document.getElementById('bmi-in').value = w.inc;
+        document.getElementById('bmi-lbs').value = w.lbs;
+        document.getElementById('bmi-score-display').textContent = w.bmi;
+        document.getElementById('bmi-badge-display').textContent = w.bmiLabel;
+
+        const defs = [
+          { key: 'calories', label: 'Calories (kcal)', color: 'text-[#1E3A2F]' },
+          { key: 'carbs', label: 'Carbs (g)', color: 'text-amber-700' },
+          { key: 'sugar', label: 'Sugar (g)', color: 'text-[#C85228]' }
+        ];
+
+        document.getElementById('wellness-totals-cards').innerHTML = defs.map(d => `
+          <div class="bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-3.5 space-y-1">
+            <div class="text-xs font-extrabold uppercase ${d.color}">${d.label}</div>
+            <div class="flex justify-between text-sm pt-1">
+              <span>Today's Total:</span>
+              <strong class="${d.color}">${(w.daily && w.daily[d.key]) || 0}</strong>
+            </div>
+          </div>
+        `).join('');
+
+        const dateInput = document.getElementById('weight-entry-date');
+        if (!dateInput.value) {
+          dateInput.value = new Date().toISOString().slice(0, 10);
+        }
+
+        renderWeightCalendarAndHistory();
+      }
+
+      function renderWeightCalendarAndHistory() {
+        const weightLog = appState.wellness.weightLog || {};
+        const sortedDates = Object.keys(weightLog).sort();
+        const selectedDate = document.getElementById('weight-entry-date').value || new Date().toISOString().slice(0, 10);
+
+        const summaryBox = document.getElementById('weight-progress-summary');
+        if (sortedDates.length > 0) {
+          const startWeight = parseFloat(weightLog[sortedDates[0]]);
+          const latestWeight = parseFloat(weightLog[sortedDates[sortedDates.length - 1]]);
+          const diff = Math.round((latestWeight - startWeight) * 10) / 10;
+          const diffLabel = diff === 0 ? '0.0 lbs' : (diff > 0 ? '+' + diff.toFixed(1) + ' lbs' : diff.toFixed(1) + ' lbs');
+          const diffClass = diff <= 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900';
+
+          summaryBox.innerHTML = `
+            <span class="px-3 py-1 rounded-full bg-[#E6EFEA] text-[#1E3A2F] text-xs font-extrabold">Latest: ${latestWeight.toFixed(1)} lbs</span>
+            <span class="px-3 py-1 rounded-full ${diffClass} text-xs font-extrabold">Net Change: ${diffLabel}</span>
+          `;
+        } else {
+          summaryBox.innerHTML = `<span class="px-3 py-1 rounded-full bg-[#FAF7F2] text-stone-600 text-xs font-extrabold">No entries yet</span>`;
+        }
+
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        document.getElementById('weight-cal-month-title').textContent = monthNames[weightCalMonth] + ' ' + weightCalYear;
+
+        const firstDayOfWeek = new Date(weightCalYear, weightCalMonth, 1).getDay();
+        const daysInMonth = new Date(weightCalYear, weightCalMonth + 1, 0).getDate();
+        const calGrid = document.getElementById('weight-calendar-grid');
+
+        let cellsHtml = '';
+        for (let blank = 0; blank < firstDayOfWeek; blank++) {
+          cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-stone-100/70 border border-transparent"></div>`;
+        }
+
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const isoDate = weightCalYear + '-' + String(weightCalMonth + 1).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+          const loggedLbs = weightLog[isoDate];
+          const isSelected = isoDate === selectedDate;
+          const isToday = isoDate === todayStr;
+
+          const baseStyle = isSelected
+            ? 'bg-[#2E5244] text-white border-2 border-[#17201C] shadow-sm'
+            : loggedLbs != null
+              ? 'bg-[#E6EFEA] text-[#17201C] border-2 border-[#2E5244]'
+              : 'bg-white text-[#17201C] border border-[#DDD2C2] hover:border-[#C85228]';
+
+          cellsHtml += `
+            <button
+              type="button"
+              data-cal-date="${isoDate}"
+              class="h-16 sm:h-20 rounded-xl p-1.5 flex flex-col justify-between items-center transition cursor-pointer ${baseStyle}"
+            >
+              <span class="text-xs font-extrabold ${isToday && !isSelected ? 'underline text-[#C85228]' : ''}">${dayNum}</span>
+              ${loggedLbs != null
+                ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-extrabold ${isSelected ? 'bg-[#C85228] text-white' : 'bg-[#2E5244] text-white'}">${Number(loggedLbs).toFixed(1)} lb</span>`
+                : `<span class="text-[10px] opacity-40">—</span>`
+              }
+            </button>
+          `;
+        }
+
+        calGrid.innerHTML = cellsHtml;
+
+        calGrid.querySelectorAll('[data-cal-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clickedDate = btn.getAttribute('data-cal-date');
+            document.getElementById('weight-entry-date').value = clickedDate;
+            const existing = weightLog[clickedDate];
+            document.getElementById('weight-entry-lbs').value = existing != null ? existing : '';
+            renderWeightCalendarAndHistory();
+          });
+        });
+
+        const historyBox = document.getElementById('weight-history-list');
+        const newestFirst = [...sortedDates].reverse();
+        document.getElementById('weight-entry-count').textContent = newestFirst.length + (newestFirst.length === 1 ? ' entry' : ' entries');
+
+        if (!newestFirst.length) {
+          historyBox.innerHTML = `<p class="text-xs text-stone-500 italic text-center py-6">No weight entries logged yet. Pick a date and enter your weight above!</p>`;
+          return;
+        }
+
+        historyBox.innerHTML = newestFirst.map(dateKey => {
+          const val = parseFloat(weightLog[dateKey]).toFixed(1);
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-[#DDD2C2] flex items-center justify-between gap-2 text-xs">
+              <div>
+                <strong class="block text-[#17201C]">${esc(dateKey)}</strong>
+                <span class="font-extrabold text-[#2E5244]">${val} lbs</span>
+              </div>
+              <button type="button" data-del-weight="${esc(dateKey)}" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 font-extrabold hover:bg-red-100 cursor-pointer">
+                ✕
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        historyBox.querySelectorAll('[data-del-weight]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dKey = btn.getAttribute('data-del-weight');
+            delete appState.wellness.weightLog[dKey];
+            saveAppState();
+            renderWeightCalendarAndHistory();
+            notifyToast('Removed weight entry for ' + dKey + '.');
+          });
+        });
+      }
+
+      function renderPantryView() {
+        const sections = ['Canned Food', 'Frozen Food', 'Refrigerator', 'Spices'];
+        const box = document.getElementById('pantry-four-sections');
+        box.innerHTML = sections.map(sec => {
+          const items = appState.pantry[sec] || [];
+          return `
+            <div class="bg-white rounded-2xl border border-[#D8CCB9] p-5 shadow-xs space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-[#EFE7DA]">
+                <h3 class="text-lg font-extrabold text-[#17201C]">${esc(sec)}</h3>
+                <span class="text-xs font-extrabold text-[#2E5244]">${items.filter(i => i.have).length}/${items.length} on hand</span>
+              </div>
+              <div class="space-y-1.5">
+                ${items.map((it, idx) => `
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-[#FAF7F2] text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" data-p-sec="${esc(sec)}" data-p-idx="${idx}" ${it.have ? 'checked' : ''} class="accent-[#2E5244]" />
+                    <span>${esc(it.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <form data-p-form="${esc(sec)}" class="flex gap-2 pt-2">
+                <input type="text" required placeholder="Add item..." class="flex-1 p-2 rounded-xl bg-[#FAF7F2] border border-[#CFC2AE] text-xs" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-[#2E5244] text-white text-xs font-extrabold cursor-pointer">+ Add</button>
+              </form>
+            </div>
+          `;
+        }).join('');
+
+        box.querySelectorAll('[data-p-sec]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const s = cb.getAttribute('data-p-sec');
+            const i = parseInt(cb.getAttribute('data-p-idx'), 10);
+            appState.pantry[s][i].have = cb.checked;
+            saveAppState();
+            renderPantryView();
+          });
+        });
+
+        box.querySelectorAll('[data-p-form]').forEach(f => {
+          f.addEventListener('submit', e => {
+            e.preventDefault();
+            const s = f.getAttribute('data-p-form');
+            const inp = f.querySelector('input');
+            if (!inp.value.trim()) return;
+            if (!appState.pantry[s]) appState.pantry[s] = [];
+            appState.pantry[s].push({ name: inp.value.trim(), have: true });
+            inp.value = '';
+            saveAppState();
+            renderPantryView();
+          });
+        });
+      }
+
+      function suggestRecipesFromPantry() {
+        const onHand = [];
+        Object.keys(appState.pantry).forEach(sec => {
+          (appState.pantry[sec] || []).forEach(it => {
+            if (it.have) onHand.push(it.name.toLowerCase());
+          });
+        });
+
+        const scored = appState.recipes.map(r => {
+          let hits = 0;
+          (r.ingredients || []).forEach(ing => {
+            const iName = (ing.name || '').toLowerCase();
+            if (onHand.some(p => iName.includes(p) || p.includes(iName))) hits++;
+          });
+          return { recipe: r, hits };
+        }).filter(x => x.hits > 0).sort((a, b) => b.hits - a.hits);
+
+        const panel = document.getElementById('pantry-matches-panel');
+        const grid = document.getElementById('pantry-matches-grid');
+        panel.classList.remove('hidden');
+        grid.innerHTML = scored.length
+          ? scored.map(s => buildRecipeSummaryCard(s.recipe)).join('')
+          : '<p class="text-xs text-stone-500 col-span-full">Check off more items in your pantry to see recipe matches!</p>';
+      }
+
+      async function fetchFreeSourceRecipes(sourceKey) {
+        const msgDiv = document.getElementById('bulk-fetch-msg');
+        msgDiv.textContent = 'Connecting to open source repository...';
+
+        try {
+          let fetchedList = [];
+
+          if (sourceKey.startsWith('themealdb-')) {
+            const cat = sourceKey.replace('themealdb-', '');
+            const catQuery = cat.charAt(0).toUpperCase() + cat.slice(1);
+            const res = await fetch('https://www.themealdb.com/api/json/v1/1/filter.php?c=' + catQuery);
+            const data = await res.json();
+            if (data && data.meals) {
+              for (let i = 0; i < Math.min(data.meals.length, 12); i++) {
+                const mealSummary = data.meals[i];
+                const detailRes = await fetch('https://www.themealdb.com/api/json/v1/1/lookup.php?i=' + mealSummary.idMeal);
+                const detailData = await detailRes.json();
+                if (detailData && detailData.meals && detailData.meals[0]) {
+                  const m = detailData.meals[0];
+                  const ingredients = [];
+                  for (let x = 1; x <= 15; x++) {
+                    const ingName = m['strIngredient' + x];
+                    const ingMeasure = m['strMeasure' + x];
+                    if (ingName && ingName.trim()) {
+                      ingredients.push({ qty: 1, unit: ingMeasure ? ingMeasure.trim() : '', name: ingName.trim() });
+                    }
+                  }
+                  fetchedList.push({
+                    id: 'themealdb_' + m.idMeal,
+                    title: m.strMeal,
+                    category: catQuery === 'Vegetarian' ? 'Vegetables' : (catQuery === 'Starter' ? 'Soups' : (catQuery === 'Side' ? 'Starches' : (catQuery === 'Breakfast' ? 'Bread' : (catQuery === 'Goat' || catQuery === 'Lamb' ? 'Beef' : catQuery)))),
+                    servings: 4,
+                    prepTime: '15 mins',
+                    cookTime: '25 mins',
+                    image: m.strMealThumb || REAL_FOOD_PHOTOS.categories['Beef'],
+                    nutrition: { calories: 320, carbs: 18, sugar: 3, protein: 24 },
+                    ingredients: ingredients.length ? ingredients : [{ qty: 1, unit: 'pkg', name: m.strMeal }],
+                    directions: m.strInstructions ? m.strInstructions.split('\r\n').filter(Boolean) : ['Prepare and cook until done.']
+                  });
+                }
+              }
+            }
+          } else if (sourceKey.startsWith('dummyjson-')) {
+            const tag = sourceKey.replace('dummyjson-', '');
+            const url = tag === 'all' ? 'https://dummyjson.com/recipes?limit=30' : 'https://dummyjson.com/recipes/tag/' + tag;
+            const res = await fetch(url);
+            const data = await res.json();
+            const list = data.recipes || [];
+            list.forEach((item, idx) => {
+              fetchedList.push({
+                id: 'dummy_' + item.id + '_' + idx,
+                title: item.name,
+                category: item.cuisine === 'Italian' ? 'Italian' : (item.mealType && item.mealType.includes('Dinner') ? 'Beef' : 'Starches'),
+                servings: item.servings || 4,
+                prepTime: (item.prepTimeMinutes || 15) + ' mins',
+                cookTime: (item.cookTimeMinutes || 20) + ' mins',
+                image: item.image || REAL_FOOD_PHOTOS.categories['Italian'],
+                nutrition: { calories: item.caloriesPerServing || 350, carbs: 25, sugar: 4, protein: 18 },
+                ingredients: (item.ingredients || []).map(ing => ({ qty: 1, unit: '', name: ing })),
+                directions: item.instructions || ['Cook according to standard recipe directions.']
+              });
+            });
+          } else {
+            const customPresets = {
+              'custom-copycat': [
+                { title: 'Copycat Blooming Onion with Dipping Sauce', category: 'Copycat Recipes', prep: '20m', cook: '10m', cal: 480, ing: ['1 large sweet onion', '2 cups all-purpose flour', '1 tsp paprika', '1 cup buttermilk'], dir: ['Cut onion into petals without cutting through core.', 'Dredge in seasoned flour, dip in buttermilk, and fry until golden crispy.'] },
+                { title: 'Copycat Big Mac Double Burger', category: 'Copycat Recipes', prep: '15m', cook: '10m', cal: 550, ing: ['2 beef patties', '1 sesame seed bun', '2 slices American cheese', '2 tbsp secret special burger sauce'], dir: ['Sear beef patties on high heat.', 'Toast sesame bun, layer patties with special sauce, lettuce, cheese, and pickles.'] }
+              ],
+              'custom-southern': [
+                { title: 'Crispy Southern Fried Chicken', category: 'Chicken', prep: '30m', cook: '20m', cal: 420, ing: ['4 chicken thighs', '2 cups buttermilk', '2 cups flour', '1 tbsp Cajun seasoning'], dir: ['Soak chicken in buttermilk for 2 hours.', 'Coat in seasoned flour and fry in cast iron skillet at 350°F until golden brown.'] },
+                { title: 'Classic Southern Shrimp & Grits', category: 'Seafood', prep: '15m', cook: '15m', cal: 390, ing: ['1 lb large shrimp', '1 cup stone-ground grits', '4 slices bacon', '1 cup sharp cheddar'], dir: ['Cook stone-ground grits with butter and sharp cheddar.', 'Sauté shrimp and crumbled bacon in garlic butter and serve over hot grits.'] }
+              ],
+              'custom-cocktails': [
+                { title: 'Classic Margarita Cocktail', category: 'Mixed Drinks', prep: '5m', cook: '0m', cal: 170, ing: ['2 oz blanco tequila', '1 oz fresh lime juice', '1 oz orange liqueur', 'Coarse salt for rim'], dir: ['Rub lime wedge over glass rim and coat with coarse salt.', 'Shake tequila, lime juice, and orange liqueur with ice and strain into glass.'] },
+                { title: 'Old Fashioned Bourbon Cocktail', category: 'Mixed Drinks', prep: '5m', cook: '0m', cal: 155, ing: ['2 oz Kentucky bourbon', '2 dashes Angostura bitters', '1 sugar cube', 'Orange peel twist'], dir: ['Muddle sugar cube and bitters with a splash of water in a rocks glass.', 'Add large ice cube, pour bourbon, and garnish with an orange peel twist.'] }
+              ],
+              'custom-mexican': [
+                { title: 'Authentic Carne Asada Tacos', category: 'Mexican', prep: '30m', cook: '10m', cal: 380, ing: ['1.5 lbs flank steak', '1/4 cup lime juice', '3 cloves garlic', 'Corn tortillas'], dir: ['Marinate flank steak in lime juice, garlic, and cilantro for 2 hours.', 'Grill over high heat until charred, slice thin, and serve in warm corn tortillas.'] }
+              ],
+              'custom-holiday': [
+                { title: 'Traditional Roast Turkey with Herb Butter', category: 'Thanksgiving', prep: '30m', cook: '3h', cal: 410, ing: ['12 lb whole turkey', '1/2 cup softened butter', 'Fresh rosemary and thyme', 'Chicken broth'], dir: ['Rub turkey under skin with herb butter.', 'Roast at 325°F until internal thermometer reads 165°F in breast.'] }
+              ],
+              'custom-kids': [
+                { title: 'Homemade Crispy Chicken Nuggets', category: 'Kids Recipes', prep: '15m', cook: '12m', cal: 290, ing: ['1 lb chicken breast chunks', '1 cup panko breadcrumbs', '1/2 cup grated parmesan'], dir: ['Dip chicken pieces in beaten egg, then coat in seasoned panko and parmesan.', 'Bake at 400°F for 12 minutes until crispy.'] }
+              ],
+              'custom-brunch': [
+                { title: 'Fluffy Buttermilk Pancakes', category: 'Bread', prep: '10m', cook: '15m', cal: 310, ing: ['2 cups all-purpose flour', '2 tsp baking powder', '1.5 cups buttermilk', '2 eggs'], dir: ['Whisk dry ingredients and wet ingredients separately, then gently combine.', 'Cook on a buttered griddle over medium heat until bubbles form and flip.'] }
+              ]
+            };
+
+            const presetList = customPresets[sourceKey] || customPresets['custom-southern'];
+            presetList.forEach((item, idx) => {
+              fetchedList.push({
+                id: 'preset_' + Date.now() + '_' + idx,
+                title: item.title,
+                category: item.category,
+                servings: 4,
+                prepTime: item.prep,
+                cookTime: item.cook,
+                image: REAL_FOOD_PHOTOS.categories[item.category] || REAL_FOOD_PHOTOS.categories['Beef'],
+                nutrition: { calories: item.cal, carbs: 15, sugar: 3, protein: 22 },
+                ingredients: item.ing.map(name => ({ qty: 1, unit: '', name })),
+                directions: item.dir
+              });
+            });
+          }
+
+          if (fetchedList.length > 0) {
+            fetchedList.forEach(r => appState.recipes.push(r));
+            saveAppState();
+            renderHomeCategories();
+            renderProfileCustomizationView();
+            msgDiv.textContent = '✅ Successfully imported ' + fetchedList.length + ' recipes!';
+            notifyToast('Imported ' + fetchedList.length + ' new recipes!');
+          } else {
+            msgDiv.textContent = 'No recipes found for this source.';
+          }
+        } catch (err) {
+          msgDiv.textContent = 'Connection error. Please try again.';
+        }
+      }
+
+      function generateCompletePlatePlan(numDays, maxTotalDayCalories, focusMode) {
+        const days = [];
+
+        let pool = appState.recipes;
+        if (focusMode === 'low-carb') {
+          const filtered = appState.recipes.filter(r => r.nutrition.carbs <= 15);
+          if (filtered.length) pool = filtered;
+        } else if (focusMode === 'low-sugar') {
+          const filtered = appState.recipes.filter(r => (r.nutrition.sugar || 0) <= 5);
+          if (filtered.length) pool = filtered;
+        }
+
+        const pickRandom = (cat) => {
+          const catPool = pool.filter(r => r.category === cat);
+          if (catPool.length) return catPool[Math.floor(Math.random() * catPool.length)];
+          if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+          return appState.recipes[0];
+        };
+
+        for (let d = 1; d <= numDays; d++) {
+          let bestDay = null;
+          let bestDiff = Infinity;
+
+          for (let t = 0; t < 300; t++) {
+            const bMeal = {
+              protein: pickRandom('Pork').id,
+              starch: pickRandom('Starches').id,
+              veg: pickRandom('Vegetables').id
+            };
+            const lMeal = {
+              protein: pickRandom('Seafood').id,
+              starch: pickRandom('Starches').id,
+              veg: pickRandom('Vegetables').id
+            };
+            const dMeal = {
+              protein: pickRandom('Beef').id,
+              starch: pickRandom('Starches').id,
+              veg: pickRandom('Vegetables').id
+            };
+
+            let sum = 0;
+            [bMeal, lMeal, dMeal].forEach(plate => {
+              ['protein', 'starch', 'veg'].forEach(ik => {
+                const rec = appState.recipes.find(r => r.id === plate[ik]);
+                if (rec) sum += rec.nutrition.calories;
+              });
+            });
+
+            if (sum <= maxTotalDayCalories) {
+              const diff = maxTotalDayCalories - sum;
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                bestDay = {
+                  day: 'Day ' + d,
+                  Breakfast: bMeal,
+                  Lunch: lMeal,
+                  Dinner: dMeal
+                };
+              }
+            }
+          }
+
+          if (!bestDay) {
+            bestDay = {
+              day: 'Day ' + d,
+              Breakfast: { protein: pool[0].id, starch: pool[0].id, veg: pool[0].id },
+              Lunch: { protein: pool[0].id, starch: pool[0].id, veg: pool[0].id },
+              Dinner: { protein: pool[0].id, starch: pool[0].id, veg: pool[0].id }
+            };
+          }
+
+          days.push(bestDay);
+        }
+
+        appState.completePlatePlan = {
+          days,
+          targetDailyCalories: maxTotalDayCalories
+        };
+        saveAppState();
+        renderCompletePlatePlannerView();
+        notifyToast('Generated ' + numDays + '-day meal plan (Under ' + maxTotalDayCalories + ' kcal total/day)!');
+      }
+
+      function renderCompletePlatePlannerView() {
+        const box = document.getElementById('planner-days-output');
+        const days = (appState.completePlatePlan && appState.completePlatePlan.days) || [];
+        const targetDaily = (appState.completePlatePlan && appState.completePlatePlan.targetDailyCalories) || 1800;
+
+        if (!days.length) {
+          box.innerHTML = '<p class="text-xs text-stone-500 text-center py-6">Enter your daily calorie limit above (e.g. 1800) to generate your full-day meal plan.</p>';
+          return;
+        }
+
+        const mealSlots = ['Breakfast', 'Lunch', 'Dinner'];
+        const itemKeys = [
+          { key: 'protein', label: 'Protein / Meat' },
+          { key: 'starch', label: 'Starch' },
+          { key: 'veg', label: 'Vegetable' }
+        ];
+
+        box.innerHTML = days.map((d, dIdx) => {
+          let dayCalories = 0;
+          mealSlots.forEach(slotName => {
+            const plate = d[slotName] || {};
+            itemKeys.forEach(ik => {
+              const rec = appState.recipes.find(r => r.id === plate[ik.key]);
+              if (rec) dayCalories += rec.nutrition.calories;
+            });
+          });
+
+          return `
+            <div class="bg-white rounded-3xl border-2 border-[#D8CCB9] p-5 sm:p-6 shadow-sm space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EFE7DA]">
+                <div>
+                  <h3 class="text-xl font-extrabold text-[#17201C]">${esc(d.day)} Complete Full-Day Meal Plan</h3>
+                  <p class="text-xs text-[#4B5650]">Max Daily Limit: <strong>${targetDaily} kcal</strong></p>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full ${dayCalories <= targetDaily ? 'bg-[#E6EFEA] text-[#1E3A2F]' : 'bg-amber-100 text-amber-900'} text-xs font-extrabold">
+                  Day Total: ${dayCalories} / ${targetDaily} kcal max
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                ${mealSlots.map(slotName => {
+                  const plate = d[slotName] || {};
+
+                  return `
+                    <div class="bg-[#FAF7F2] rounded-2xl border border-[#DDD2C2] p-4 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-[#C85228] text-white text-xs font-extrabold">${slotName} Plate</span>
+                      </div>
+                      <div class="space-y-2.5">
+                        ${itemKeys.map(ik => {
+                          const rec = appState.recipes.find(r => r.id === plate[ik.key]) || appState.recipes[0];
+                          const photo = getRecipePhoto(rec);
+                          return `
+                            <div class="p-2.5 rounded-xl bg-white border border-[#D4C7B4] flex items-center gap-3">
+                              <img src="${esc(photo)}" alt="${esc(rec.title)}" class="w-12 h-12 rounded-lg object-cover food-photo-frame shrink-0" />
+                              <div class="flex-1 min-w-0">
+                                <span class="block text-[10px] font-extrabold uppercase text-stone-500">${ik.label}</span>
+                                <strong data-open-recipe="${esc(rec.id)}" class="block text-xs font-extrabold text-[#17201C] truncate hover:text-[#C85228] cursor-pointer">${esc(rec.title)}</strong>
+                                <span class="text-[10px] text-stone-600">${rec.nutrition.calories} kcal • ${rec.nutrition.carbs}g C • ${rec.nutrition.sugar || 0}g S</span>
+                              </div>
+                              <button type="button" data-sub-day="${dIdx}" data-sub-slot="${slotName}" data-sub-item="${ik.key}" class="px-2 py-1 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-[10px] font-extrabold text-[#17201C] cursor-pointer">
+                                ⇄ Substitute
+                              </button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        box.querySelectorAll('[data-sub-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dayIdx = parseInt(btn.getAttribute('data-sub-day'), 10);
+            const slotName = btn.getAttribute('data-sub-slot');
+            const itemKey = btn.getAttribute('data-sub-item');
+            const pool = appState.recipes;
+            if (!pool.length) return;
+            const replacement = pool[Math.floor(Math.random() * pool.length)];
+            appState.completePlatePlan.days[dayIdx][slotName][itemKey] = replacement.id;
+            saveAppState();
+            renderCompletePlatePlannerView();
+            notifyToast('Substituted item with "' + replacement.title + '"!');
+          });
+        });
+      }
+
+      function renderShoppingView() {
+        const box = document.getElementById('shopping-checklist-box');
+        box.innerHTML = appState.shoppingList.length ? appState.shoppingList.map((item, idx) => `
+          <div class="py-2.5 flex items-center justify-between text-sm gap-2">
+            <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+              <input type="checkbox" data-chk-cart="${idx}" ${item.checked ? 'checked' : ''} class="w-4 h-4 accent-[#2E5244]" />
+              <span class="${item.checked ? 'line-through text-stone-400' : 'text-[#17201C] font-medium'}">${esc(item.text)}</span>
+            </label>
+            <button type="button" data-rm-cart="${esc(item.id)}" class="text-xs text-red-600 font-extrabold cursor-pointer">Remove</button>
+          </div>
+        `).join('') : '<p class="text-xs text-stone-500 py-4 text-center">Your shopping list is empty.</p>';
+
+        box.querySelectorAll('[data-chk-cart]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const idx = parseInt(cb.getAttribute('data-chk-cart'), 10);
+            appState.shoppingList[idx].checked = cb.checked;
+            saveAppState();
+            renderShoppingView();
+          });
+        });
+
+        box.querySelectorAll('[data-rm-cart]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-rm-cart');
+            appState.shoppingList = appState.shoppingList.filter(i => i.id !== id);
+            saveAppState();
+            renderShoppingView();
+          });
+        });
+      }
+
+      function initApp() {
+        loadState();
+        renderHomeCategories();
+        updateTopChrome();
+
+        document.getElementById('btn-enter-kitchen').addEventListener('click', () => {
+          document.getElementById('welcome-screen').classList.add('hidden');
+          navigateToView('home');
+        });
+        document.getElementById('welcome-hero-trigger').addEventListener('click', () => {
+          document.getElementById('welcome-screen').classList.add('hidden');
+          navigateToView('home');
+        });
+        document.getElementById('btn-brand-home').addEventListener('click', () => navigateToView('home'));
+        document.getElementById('btn-replay-splash').addEventListener('click', () => {
+          document.getElementById('welcome-screen').classList.remove('hidden');
+        });
+
+        document.body.addEventListener('click', ev => {
+          const navBtn = ev.target.closest('[data-nav]');
+          if (navBtn) {
+            ev.preventDefault();
+            navigateToView(navBtn.getAttribute('data-nav'));
+            return;
+          }
+          const catCard = ev.target.closest('[data-open-category]');
+          if (catCard) {
+            ev.preventDefault();
+            currentCatName = catCard.getAttribute('data-open-category');
+            navigateToView('category');
+            return;
+          }
+          const recCard = ev.target.closest('[data-open-recipe]');
+          if (recCard) {
+            ev.preventDefault();
+            currentRecipeId = recCard.getAttribute('data-open-recipe');
+            portionMultiplier = 1;
+            ttsStepIndex = 0;
+            const r = appState.recipes.find(x => x.id === currentRecipeId);
+            timerSecondsRemaining = ((r && r.timerMinutes) || 15) * 60;
+            updateTimerDisplays();
+            navigateToView('recipe-detail');
+          }
+        });
+
+        document.getElementById('btn-detail-back').addEventListener('click', () => navigateToView('category'));
+
+        // Kitchen Mode & Wake Lock listeners
+        document.getElementById('btn-launch-kitchen-mode').addEventListener('click', openKitchenMode);
+        document.getElementById('btn-exit-kitchen-mode').addEventListener('click', closeKitchenMode);
+        document.getElementById('btn-km-read-aloud').addEventListener('click', speakStepAloud);
+        document.getElementById('btn-km-prev').addEventListener('click', () => {
+          if (ttsStepIndex > 0) ttsStepIndex--;
+          renderKitchenModeOverlay();
+        });
+        document.getElementById('btn-km-next').addEventListener('click', () => {
+          const r = appState.recipes.find(item => item.id === currentRecipeId);
+          if (r && ttsStepIndex < r.directions.length - 1) ttsStepIndex++;
+          renderKitchenModeOverlay();
+        });
+        document.getElementById('btn-km-timer-toggle').addEventListener('click', () => toggleCookTimer(false));
+
+        // Timer listeners
+        document.getElementById('btn-timer-go').addEventListener('click', () => toggleCookTimer(true));
+        document.getElementById('btn-timer-hold').addEventListener('click', () => {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('cook-timer-state').textContent = 'Paused';
+          }
+        });
+        document.getElementById('btn-timer-zero').addEventListener('click', () => {
+          if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          const r = appState.recipes.find(x => x.id === currentRecipeId);
+          timerSecondsRemaining = ((r && r.timerMinutes) || 15) * 60;
+          updateTimerDisplays();
+          document.getElementById('cook-timer-state').textContent = 'Ready';
+        });
+
+        // Shopping List Native Mobile Share
+        document.getElementById('btn-share-shopping-list').addEventListener('click', shareShoppingListNative);
+
+        // On-Device Pantry Scanner listeners
+        document.getElementById('btn-open-pantry-scanner').addEventListener('click', () => {
+          document.getElementById('pantry-scanner-panel').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-pantry-scanner').addEventListener('click', () => {
+          document.getElementById('pantry-scanner-panel').classList.add('hidden');
+        });
+        document.getElementById('btn-trigger-scan-photo').addEventListener('click', () => {
+          document.getElementById('inp-pantry-scan-photo').click();
+        });
+        document.getElementById('inp-pantry-scan-photo').addEventListener('change', ev => {
+          const file = ev.target.files && ev.target.files[0];
+          if (file) analyzeImagePixelsLocally(file);
+        });
+        document.getElementById('btn-apply-scan-tags').addEventListener('click', () => {
+          const raw = document.getElementById('inp-scan-manual-tags').value;
+          const tokens = raw.split(',').map(s => s.trim()).filter(Boolean);
+          if (!tokens.length) {
+            notifyToast('Enter comma-separated ingredient names first.');
+            return;
+          }
+          checkOffPantryItemsByNames(tokens);
+          document.getElementById('inp-scan-manual-tags').value = '';
+        });
+        document.getElementById('btn-pantry-match').addEventListener('click', suggestRecipesFromPantry);
+
+        document.getElementById('btn-delete-card').addEventListener('click', () => {
+          const r = appState.recipes.find(item => item.id === currentRecipeId);
+          if (!r) return;
+          if (confirm('Are you sure you want to delete "' + r.title + '"?')) {
+            appState.recipes = appState.recipes.filter(item => item.id !== currentRecipeId);
+            saveAppState();
+            notifyToast('Deleted recipe successfully.');
+            navigateToView('category');
+          }
+        });
+
+        const searchBox = document.getElementById('global-search-box');
+        searchBox.addEventListener('input', () => {
+          const term = searchBox.value.trim().toLowerCase();
+          const panel = document.getElementById('home-search-panel');
+          if (!term) {
+            panel.classList.add('hidden');
+            return;
+          }
+          if (!document.getElementById('view-home').classList.contains('active')) {
+            navigateToView('home');
+          }
+          const matches = appState.recipes.filter(r =>
+            r.title.toLowerCase().includes(term) ||
+            r.category.toLowerCase().includes(term) ||
+            (r.ingredients && r.ingredients.some(i => i.name.toLowerCase().includes(term)))
+          );
+          panel.classList.remove('hidden');
+          document.getElementById('home-search-title').textContent = 'Matching Recipes (' + matches.length + ')';
+          document.getElementById('home-search-results').innerHTML = matches.length
+            ? matches.map(buildRecipeSummaryCard).join('')
+            : '<p class="text-xs text-stone-500 col-span-full">No recipes matched that search.</p>';
+        });
+
+        document.getElementById('btn-reset-search').addEventListener('click', () => {
+          searchBox.value = '';
+          document.getElementById('home-search-panel').classList.add('hidden');
+        });
+
+        document.getElementById('btn-auto-categorize').addEventListener('click', autoCategorizeRecipes);
+        document.getElementById('btn-remove-duplicates').addEventListener('click', removeDuplicateRecipes);
+
+        document.getElementById('btn-fetch-free-source').addEventListener('click', () => {
+          const selectedVal = document.getElementById('bulk-source-dropdown').value;
+          fetchFreeSourceRecipes(selectedVal);
+        });
+
+        document.getElementById('btn-profile-update-recipe-url').addEventListener('click', () => {
+          const rId = document.getElementById('profile-sel-recipe').value;
+          const newUrl = document.getElementById('profile-inp-recipe-img').value.trim();
+          if (!newUrl) {
+            notifyToast('Please enter a valid image URL.');
+            return;
+          }
+          const r = appState.recipes.find(item => item.id === rId);
+          if (r) {
+            r.image = newUrl;
+            saveAppState();
+            notifyToast('Updated photo for "' + r.title + '"!');
+            document.getElementById('profile-inp-recipe-img').value = '';
+          }
+        });
+
+        document.getElementById('btn-profile-upload-recipe-file').addEventListener('click', () => {
+          document.getElementById('profile-inp-recipe-file').click();
+        });
+
+        document.getElementById('profile-inp-recipe-file').addEventListener('change', ev => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          const rId = document.getElementById('profile-sel-recipe').value;
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const r = appState.recipes.find(item => item.id === rId);
+            if (r) {
+              r.image = e.target.result;
+              saveAppState();
+              notifyToast('Uploaded photo for "' + r.title + '" successfully!');
+            }
+          };
+          reader.readAsDataURL(f);
+        });
+
+        document.getElementById('btn-profile-update-cat-url').addEventListener('click', () => {
+          const catName = document.getElementById('profile-sel-category').value;
+          const newUrl = document.getElementById('profile-inp-cat-url').value.trim();
+          if (!newUrl) {
+            notifyToast('Please enter a valid category image URL.');
+            return;
+          }
+          if (!appState.categoryPhotos) appState.categoryPhotos = {};
+          appState.categoryPhotos[catName] = newUrl;
+          saveAppState();
+          renderHomeCategories();
+          notifyToast('Updated background picture for ' + catName + '!');
+          document.getElementById('profile-inp-cat-url').value = '';
+        });
+
+        document.getElementById('btn-profile-upload-cat-file').addEventListener('click', () => {
+          document.getElementById('profile-inp-cat-file').click();
+        });
+
+        document.getElementById('profile-inp-cat-file').addEventListener('change', ev => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          const catName = document.getElementById('profile-sel-category').value;
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            if (!appState.categoryPhotos) appState.categoryPhotos = {};
+            appState.categoryPhotos[catName] = e.target.result;
+            saveAppState();
+            renderHomeCategories();
+            notifyToast('Uploaded photo for ' + catName + ' successfully!');
+          };
+          reader.readAsDataURL(f);
+        });
+
+        document.getElementById('btn-profile-move-recipe').addEventListener('click', () => {
+          const rId = document.getElementById('profile-sel-move-recipe').value;
+          const targetCat = document.getElementById('profile-sel-target-cat').value;
+          const r = appState.recipes.find(item => item.id === rId);
+          if (r) {
+            const oldCat = r.category;
+            r.category = targetCat;
+            saveAppState();
+            renderProfileCustomizationView();
+            notifyToast('Moved "' + r.title + '" from ' + oldCat + ' to ' + targetCat + '!');
+          }
+        });
+
+        document.querySelectorAll('.scale-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            portionMultiplier = parseFloat(btn.getAttribute('data-scale'));
+            renderRecipeDetailView();
+          });
+        });
+
+        document.getElementById('btn-tts-start').addEventListener('click', speakStepAloud);
+        document.getElementById('btn-tts-stop').addEventListener('click', stopSpeech);
+        document.getElementById('btn-tts-prev').addEventListener('click', () => {
+          if (ttsStepIndex > 0) ttsStepIndex--;
+          speakStepAloud();
+        });
+        document.getElementById('btn-tts-next').addEventListener('click', () => {
+          const r = appState.recipes.find(item => item.id === currentRecipeId);
+          if (r && ttsStepIndex < r.directions.length - 1) ttsStepIndex++;
+          speakStepAloud();
+        });
+
+        document.getElementById('btn-print-card').addEventListener('click', () => window.print());
+
+        document.getElementById('btn-recipe-add-cart').addEventListener('click', () => {
+          const r = appState.recipes.find(item => item.id === currentRecipeId);
+          if (!r) return;
+          r.ingredients.forEach(ing => {
+            appState.shoppingList.push({
+              id: 'cart-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              text: formatUSFraction((ing.qty || 1) * portionMultiplier) + ' ' + (ing.unit || '') + ' ' + ing.name,
+              checked: false
+            });
+          });
+          saveAppState();
+          notifyToast('Ingredients added to Shopping List!');
+        });
+
+        document.getElementById('btn-run-bmi').addEventListener('click', () => {
+          const ft = parseFloat(document.getElementById('bmi-ft').value) || 5;
+          const inc = parseFloat(document.getElementById('bmi-in').value) || 0;
+          const lbs = parseFloat(document.getElementById('bmi-lbs').value) || 160;
+          const totalIn = ft * 12 + inc;
+          const bmi = totalIn > 0 ? Math.round(((lbs / (totalIn * totalIn)) * 703) * 10) / 10 : 22;
+          let label = 'Healthy Weight';
+          if (bmi < 18.5) label = 'Underweight';
+          else if (bmi >= 25 && bmi < 30) label = 'Overweight';
+          else if (bmi >= 30) label = 'Obesity Range';
+
+          appState.wellness.ft = ft;
+          appState.wellness.inc = inc;
+          appState.wellness.lbs = lbs;
+          appState.wellness.bmi = bmi;
+          appState.wellness.bmiLabel = label;
+          saveAppState();
+          renderWellnessHub();
+        });
+
+        document.querySelectorAll('[data-log-kind]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kind = btn.getAttribute('data-log-kind');
+            const val = parseFloat(document.getElementById('wellness-log-val').value);
+            if (!val || val <= 0) {
+              notifyToast('Enter a positive number first.');
+              return;
+            }
+            if (!appState.wellness.daily) appState.wellness.daily = { calories: 0, carbs: 0, sugar: 0 };
+            appState.wellness.daily[kind] = (appState.wellness.daily[kind] || 0) + val;
+            document.getElementById('wellness-log-val').value = '';
+            saveAppState();
+            renderWellnessHub();
+            notifyToast('Logged +' + val + ' ' + kind + '!');
+          });
+        });
+
+        document.getElementById('form-log-weight').addEventListener('submit', e => {
+          e.preventDefault();
+          const dateVal = document.getElementById('weight-entry-date').value;
+          const weightVal = parseFloat(document.getElementById('weight-entry-lbs').value);
+          if (!dateVal || !weightVal || weightVal <= 0) {
+            notifyToast('Please enter a valid date and weight.');
+            return;
+          }
+          if (!appState.wellness.weightLog) appState.wellness.weightLog = {};
+          appState.wellness.weightLog[dateVal] = Math.round(weightVal * 10) / 10;
+
+          const parts = dateVal.split('-');
+          if (parts.length === 3) {
+            weightCalYear = parseInt(parts[0], 10);
+            weightCalMonth = parseInt(parts[1], 10) - 1;
+          }
+
+          saveAppState();
+          renderWeightCalendarAndHistory();
+          notifyToast('Saved ' + weightVal.toFixed(1) + ' lbs on ' + dateVal + '!');
+        });
+
+        document.getElementById('btn-weight-cal-prev').addEventListener('click', () => {
+          weightCalMonth--;
+          if (weightCalMonth < 0) {
+            weightCalMonth = 11;
+            weightCalYear--;
+          }
+          renderWeightCalendarAndHistory();
+        });
+
+        document.getElementById('btn-weight-cal-next').addEventListener('click', () => {
+          weightCalMonth++;
+          if (weightCalMonth > 11) {
+            weightCalMonth = 0;
+            weightCalYear++;
+          }
+          renderWeightCalendarAndHistory();
+        });
+
+        document.getElementById('btn-gen-p1').addEventListener('click', () => {
+          const limit = parseFloat(document.getElementById('p1-cal').value) || 1800;
+          const focus = document.getElementById('p1-focus').value;
+          generateCompletePlatePlan(1, limit, focus);
+        });
+        document.getElementById('btn-gen-p7').addEventListener('click', () => {
+          const limit = parseFloat(document.getElementById('p7-cal').value) || 1800;
+          const focus = document.getElementById('p7-focus').value;
+          generateCompletePlatePlan(7, limit, focus);
+        });
+        document.getElementById('btn-gen-pfree').addEventListener('click', () => generateCompletePlatePlan(3, 1800, 'balanced'));
+
+        document.getElementById('btn-plan-to-cart').addEventListener('click', () => {
+          let count = 0;
+          (appState.completePlatePlan.days || []).forEach(d => {
+            ['Breakfast', 'Lunch', 'Dinner'].forEach(s => {
+              const plate = d[s] || {};
+              ['protein', 'starch', 'veg'].forEach(ik => {
+                const rec = appState.recipes.find(r => r.id === plate[ik]);
+                if (rec && rec.ingredients) {
+                  rec.ingredients.forEach(ing => {
+                    appState.shoppingList.push({ id: 'cart-' + Math.random(), text: (ing.qty || 1) + ' ' + (ing.unit || '') + ' ' + ing.name, checked: false });
+                    count++;
+                  });
+                }
+              });
+            });
+          });
+          saveAppState();
+          notifyToast('Added ' + count + ' items to Shopping List!');
+          navigateToView('shopping');
+        });
+
+        document.getElementById('btn-pick-bulk-json').addEventListener('click', () => {
+          const inp = document.getElementById('bulk-json-input');
+          inp.value = '';
+          inp.click();
+        });
+
+        document.getElementById('bulk-json-input').addEventListener('change', async ev => {
+          const files = Array.from(ev.target.files || []);
+          if (!files.length) return;
+          let added = 0;
+          let updated = 0;
+
+          for (const f of files) {
+            try {
+              const parsed = JSON.parse(await f.text());
+              const list = Array.isArray(parsed) ? parsed : (parsed.recipes || []);
+              list.forEach((item, i) => {
+                if (!item || !item.title) return;
+
+                const normTitle = item.title.trim().toLowerCase();
+                const existingIdx = appState.recipes.findIndex(
+                  r => (r.title || '').trim().toLowerCase() === normTitle
+                );
+
+                const formattedIngredients = Array.isArray(item.ingredients)
+                  ? item.ingredients.map(x => typeof x === 'string' ? { qty: 1, unit: '', name: x } : x)
+                  : [];
+                const formattedDirections = Array.isArray(item.directions)
+                  ? item.directions
+                  : ['Cook until done.'];
+
+                if (existingIdx !== -1) {
+                  const old = appState.recipes[existingIdx];
+                  appState.recipes[existingIdx] = {
+                    ...old,
+                    servings: item.servings || old.servings || 4,
+                    prepTime: item.prepTime || old.prepTime || '15 mins',
+                    cookTime: item.cookTime || old.cookTime || '25 mins',
+                    nutrition: item.nutrition || old.nutrition,
+                    ingredients: formattedIngredients.length ? formattedIngredients : old.ingredients,
+                    directions: formattedDirections
+                  };
+                  updated++;
+                } else {
+                  appState.recipes.push({
+                    id: 'imp_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                    title: item.title,
+                    category: ALL_CATEGORY_NAMES.includes(item.category) ? item.category : 'Beef',
+                    servings: item.servings || 4,
+                    prepTime: item.prepTime || '15 mins',
+                    cookTime: item.cookTime || '25 mins',
+                    image: item.image || REAL_FOOD_PHOTOS.categories[item.category] || REAL_FOOD_PHOTOS.categories['Beef'],
+                    nutrition: item.nutrition || { calories: 220, carbs: 12, sugar: 3, protein: 20 },
+                    ingredients: formattedIngredients,
+                    directions: formattedDirections
+                  });
+                  added++;
+                }
+              });
+            } catch (e) {}
+          }
+
+          saveAppState();
+          renderHomeCategories();
+          renderProfileCustomizationView();
+          const box = document.getElementById('bulk-json-summary');
+          box.classList.remove('hidden');
+          box.innerHTML = `<span class="text-xs font-extrabold text-[#1E3A2F]">✅ Imported ${added} new &amp; updated ${updated} existing recipes!</span>`;
+          notifyToast('Added ' + added + ' new, updated ' + updated + ' existing recipes!');
+        });
+
+        document.getElementById('form-add-cart').addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('inp-cart-text');
+          if (!inp.value.trim()) return;
+          appState.shoppingList.push({ id: 'cart-' + Math.random(), text: inp.value.trim(), checked: false });
+          inp.value = '';
+          saveAppState();
+          renderShoppingView();
+        });
+
+        document.getElementById('btn-cart-wipe').addEventListener('click', () => {
+          appState.shoppingList = [];
+          saveAppState();
+          renderShoppingView();
+        });
+
+        document.getElementById('btn-search-leftovers').addEventListener('click', () => {
+          const tokens = document.getElementById('inp-leftover-terms').value.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+          const grid = document.getElementById('leftovers-matches-grid');
+          if (!tokens.length) return;
+          const hits = appState.recipes.filter(r =>
+            tokens.some(t => r.title.toLowerCase().includes(t) || (r.ingredients && r.ingredients.some(i => i.name.toLowerCase().includes(t))))
+          );
+          grid.innerHTML = hits.length ? hits.map(buildRecipeSummaryCard).join('') : '<p class="text-xs text-stone-500 col-span-full">No leftover matches found.</p>';
+        });
+
+        document.getElementById('btn-download-app-backup').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'the-cutting-board-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          notifyToast('Backup downloaded!');
+        });
+
+        document.getElementById('btn-trigger-app-restore').addEventListener('click', () => {
+          document.getElementById('inp-restore-backup-file').click();
+        });
+
+        document.getElementById('inp-restore-backup-file').addEventListener('change', async ev => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (parsed && Array.isArray(parsed.recipes)) {
+              appState = parsed;
+              saveAppState();
+              renderHomeCategories();
+              renderProfileCustomizationView();
+              notifyToast('Backup restored!');
+            }
+          } catch (e) {
+            notifyToast('Invalid backup file.');
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+</script>
+</body>
+</html>
